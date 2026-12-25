@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "requestId": "r1",
+  "frameId": "wide1",
+  "planId": "openai1",
+  "sequence": 7,
+  "state": "guiding",
+  "action": "tilt",
+  "direction": "up",
+  "angleRemainingDeg": 20,
+  "anchorId": null,
+  "currentBox": null,
+  "targetBox": null
+}

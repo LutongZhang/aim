@@ -1,0 +1,57 @@
+{
+  "version": "2.0",
+  "requestId": "r1",
+  "frameId": "wide1",
+  "planId": "openai1",
+  "sequence": 7,
+  "state": "aligning",
+  "provider": "openai",
+  "stableMs": 720,
+  "checks": {
+    "visual": "fail",
+    "geometry": "fail",
+    "scene": "pass",
+    "cameraReady": "pass"
+  },
+  "matches": [
+    {
+      "anchorId": "p",
+      "currentBox": {
+        "x": 0.25,
+        "y": 0.18,
+        "width": 0.16,
+        "height": 0.6
+      },
+      "targetBox": {
+        "x": 0.25,
+        "y": 0.26,
+        "width": 0.16,
+        "height": 0.6
+      },
+      "aligned": false,
+      "matchScore": 0.8494
+    },
+    {
+      "anchorId": "m",
+      "currentBox": {
+        "x": 0.52,
+        "y": 0.02,
+        "width": 0.3,
+        "height": 0.2
+      },
+      "targetBox": {
+        "x": 0.52,
+        "y": 0.1,
+        "width": 0.3,
+        "height": 0.2
+      },
+      "aligned": false,
+      "matchScore": 0.7486
+    }
+  ],
+  "suggestion": {
+    "action": "tilt",
+    "direction": "up",
+    "required": false
+  }
+}

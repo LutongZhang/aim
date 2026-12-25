@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aim v1 guidance",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "frameId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "planId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state": {
+      "enum": [
+        "moving",
+        "evaluating",
+        "guiding",
+        "ready",
+        "lost",
+        "replan"
+      ]
+    },
+    "action": {
+      "enum": [
+        "hold",
+        "pan",
+        "tilt",
+        "roll",
+        "height",
+        "distance",
+        "subject",
+        "confirmHeight",
+        "capture",
+        "replan"
+      ]
+    },
+    "direction": {
+      "anyOf": [
+        {
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down",
+            "clockwise",
+            "counterclockwise",
+            "closer",
+            "farther"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "angleRemainingDeg": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "anchorId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "currentBox": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/rect"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "targetBox": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/rect"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "requestId",
+    "frameId",
+    "planId",
+    "sequence",
+    "state",
+    "action",
+    "direction",
+    "angleRemainingDeg",
+    "anchorId",
+    "currentBox",
+    "targetBox"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

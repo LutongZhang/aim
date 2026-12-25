@@ -1,0 +1,411 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aim v2 response",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "2.0"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "frameId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "provider": {
+      "enum": [
+        "local",
+        "openai"
+      ]
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      },
+      "minItems": 0,
+      "maxItems": 3
+    }
+  },
+  "required": [
+    "version",
+    "requestId",
+    "frameId",
+    "provider",
+    "plans"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "plan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "composition": {
+          "enum": [
+            "center",
+            "thirds",
+            "leadingLines",
+            "negativeSpace",
+            "symmetry",
+            "layers",
+            "diagonal",
+            "horizon",
+            "other"
+          ]
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "preview": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "crop",
+                "reference"
+              ]
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "type",
+            "x",
+            "y",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "visual": {
+          "type": "object",
+          "properties": {
+            "anchors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/anchor"
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "relations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/relation"
+              },
+              "minItems": 0,
+              "maxItems": 6
+            }
+          },
+          "required": [
+            "anchors",
+            "relations"
+          ],
+          "additionalProperties": false
+        },
+        "geometry": {
+          "type": "object",
+          "properties": {
+            "pitch": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "targetDeg": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "toleranceDeg": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10
+                    }
+                  },
+                  "required": [
+                    "targetDeg",
+                    "toleranceDeg"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "roll": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "targetDeg": {
+                      "type": "number",
+                      "minimum": -45,
+                      "maximum": 45
+                    },
+                    "toleranceDeg": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 10
+                    }
+                  },
+                  "required": [
+                    "targetDeg",
+                    "toleranceDeg"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "preferredZoom": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "pitch",
+            "roll",
+            "preferredZoom"
+          ],
+          "additionalProperties": false
+        },
+        "movement": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "enum": [
+                    "lower",
+                    "raise",
+                    "left",
+                    "right",
+                    "closer",
+                    "farther"
+                  ]
+                },
+                "estimatedDistanceCm": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 500
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "direction",
+                "estimatedDistanceCm"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "composition",
+        "score",
+        "reason",
+        "preview",
+        "visual",
+        "geometry",
+        "movement"
+      ],
+      "additionalProperties": false
+    },
+    "anchor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "kind": {
+          "enum": [
+            "face",
+            "person",
+            "group",
+            "animal",
+            "object",
+            "landmark",
+            "horizon",
+            "region"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sourceBox": {
+          "$ref": "#/$defs/rect"
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "cx": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "cy": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "height": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0.01,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "cx",
+            "cy",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "sourceBox",
+        "target",
+        "required"
+      ],
+      "additionalProperties": false
+    },
+    "rect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "b": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "rule": {
+          "enum": [
+            "leftOf",
+            "above",
+            "noOverlap"
+          ]
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "rule",
+        "gap"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

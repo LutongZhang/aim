@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aim 摄影发现报告</title><style>
+body{background:#101317;color:#edf1f4;font:16px/1.6 system-ui;max-width:1440px;padding:3vw;margin:auto}
+h1{font-size:36px}h2{margin-bottom:0}h3{color:#eec471}p,small,a{color:#b4c1ca}small,b{display:block;margin-top:6px}
+section{border-top:1px solid #444;margin-top:38px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pic{overflow:hidden;position:relative;background:#222}img,i{position:absolute}i{box-sizing:border-box;border:2px solid #52ffba;box-shadow:0 0 3px #111}
+article{background:#1b2026;padding:10px;border-radius:10px}input:not(:checked)~main i{display:none}
+@media(max-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<h1>Aim　摄影发现对照</h1>本地合格局部 2/11 · 取景覆盖 5/11 · 首选分差超过 +0.02 的场景 6/11<br>实验合格局部 3/11 · 取景覆盖 9/11 · 首选分差超过 +0.02 的场景 9/11<br>本地引导　无提示 16　对齐 6　无平移空间 4　需其他动作 1　越界或超时 3<br>未覆盖或未保留原景　窗边客厅、沙滩志愿者、超宽停车场、等待过街、沿海山崖、画作细节对照、抽象画对照 · 保留原景
+<p>每组左侧为原图。局部覆盖要求候选面积不超过原图 60%，并完整容纳任一绿色参考框。合格局部还要求同一候选分差超过 +0.02 且无其他标注截断风险。覆盖不代表算法主动识别了该主体。分数为 Vision 原始美学分，两组共用同一评分器。抽象画单独检查是否保留原景。</p>
+<input type="checkbox" checked id="show"><label for="show">显示人工参考框</label><main><section><h2>杂乱工位</h2><p>耳机、洗手液、纸杯　·　<a href="https://commons.wikimedia.org/wiki/File:Messy_desk.jpg">Messy desk.jpg</a> · Sugar Pond · CC BY-SA 2.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/desk.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="耳机" style="left:28.999999999999996%;top:53.0%;width:26.000000000000007%;height:16.999999999999993%"></i><i title="洗手液" style="left:5.5%;top:44.0%;width:10.500000000000002%;height:42.0%"></i><i title="纸杯" style="left:76.0%;top:51.0%;width:12.0%;height:26.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.205 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="三分法　+0.320" src="../../TestAssets/Discovery/desk.jpg" style="width:156.25%;left:-0.8010681152343692%;top:-43.6973388671875%"></div>
+    <b>三分法　+0.320</b><small>面积 41% · 分差 +0.114<br>完整保留 耳机、洗手液<br>引导 · 无提示</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="对角呼应　+0.246" src="../../TestAssets/Discovery/desk.jpg" style="width:136.986301369863%;left:-36.986301369863014%;top:-18.493150684931507%"></div>
+    <b>对角呼应　+0.246</b><small>面积 53% · 分差 +0.041<br>完整保留 耳机、纸杯<br>引导 · 对齐</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="三分法　+0.272" src="../../TestAssets/Discovery/desk.jpg" style="width:200.0%;left:-53.1013671875%;top:-74.60859375%"></div>
+    <b>三分法　+0.272</b><small>面积 25% · 分差 +0.067<br>完整保留 耳机<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/desk.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="耳机" style="left:28.999999999999996%;top:53.0%;width:26.000000000000007%;height:16.999999999999993%"></i><i title="洗手液" style="left:5.5%;top:44.0%;width:10.500000000000002%;height:42.0%"></i><i title="纸杯" style="left:76.0%;top:51.0%;width:12.0%;height:26.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.205 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="区域 1　+0.324" src="../../TestAssets/Discovery/desk.jpg" style="width:200.0%;left:-100.0%;top:-75.0%"></div>
+    <b>区域 1　+0.324</b><small>面积 25% · 分差 +0.119<br>完整保留 纸杯<br>截断风险 耳机</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="区域 2　+0.308" src="../../TestAssets/Discovery/desk.jpg" style="width:200.0%;left:0.0%;top:-75.0%"></div>
+    <b>区域 2　+0.308</b><small>面积 25% · 分差 +0.103<br>完整保留 洗手液<br>截断风险 耳机</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="区域 3　+0.302" src="../../TestAssets/Discovery/desk.jpg" style="width:136.986301369863%;left:-27.73972602739726%;top:-9.246575342465754%"></div>
+    <b>区域 3　+0.302</b><small>面积 53% · 分差 +0.097<br>完整保留 耳机、纸杯</small></article></div></section><section><h2>露天市场</h2><p>摊主、洋葱袋、红伞　·　<a href="https://commons.wikimedia.org/wiki/File:Street_market.jpg">Street market.jpg</a> · Amuzujoe · CC BY-SA 4.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/market.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="摊主" style="left:56.00000000000001%;top:21.0%;width:13.99999999999999%;height:25.0%"></i><i title="洋葱袋" style="left:35.0%;top:47.0%;width:14.000000000000002%;height:12.0%"></i><i title="红伞" style="left:28.000000000000004%;top:0%;width:28.999999999999993%;height:13.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.494 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="三分法　+0.497" src="../../TestAssets/Discovery/market.jpg" style="width:200.0%;left:-73.29492370287578%;top:0.0%"></div>
+    <b>三分法　+0.497</b><small>面积 25% · 分差 +0.003<br>完整保留 摊主<br>截断风险 洋葱袋、红伞<br>引导 · 无提示</small></article><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="留白构图　+0.494" src="../../TestAssets/Discovery/market.jpg" style="width:100.0%;left:0.0%;top:0.0%"></div>
+    <b>留白构图　+0.494</b><small>面积 100% · 分差 +0.000<br>引导 · 无平移空间</small></article><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="层次构图　+0.449" src="../../TestAssets/Discovery/market.jpg" style="width:200.0%;left:-50.0%;top:0.0%"></div>
+    <b>层次构图　+0.449</b><small>面积 25% · 分差 -0.045<br>完整保留 摊主、红伞<br>截断风险 洋葱袋<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/market.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="摊主" style="left:56.00000000000001%;top:21.0%;width:13.99999999999999%;height:25.0%"></i><i title="洋葱袋" style="left:35.0%;top:47.0%;width:14.000000000000002%;height:12.0%"></i><i title="红伞" style="left:28.000000000000004%;top:0%;width:28.999999999999993%;height:13.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.494 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="区域 1　+0.624" src="../../TestAssets/Discovery/market.jpg" style="width:200.0%;left:-75.0%;top:-50.0%"></div>
+    <b>区域 1　+0.624</b><small>面积 25% · 分差 +0.130<br>截断风险 摊主、洋葱袋</small></article><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="区域 2　+0.586" src="../../TestAssets/Discovery/market.jpg" style="width:200.0%;left:-25.0%;top:-75.0%"></div>
+    <b>区域 2　+0.586</b><small>面积 25% · 分差 +0.093<br>完整保留 洋葱袋<br>截断风险 摊主</small></article><article><div class="pic" style="aspect-ratio:1.49800796812749">
+    <img loading="lazy" alt="区域 3　+0.560" src="../../TestAssets/Discovery/market.jpg" style="width:200.0%;left:-75.0%;top:0.0%"></div>
+    <b>区域 3　+0.560</b><small>面积 25% · 分差 +0.066<br>完整保留 摊主<br>截断风险 洋葱袋、红伞</small></article></div></section><section><h2>窗边客厅</h2><p>窗台盆栽、沙发、电脑　·　<a href="https://commons.wikimedia.org/wiki/File:Living_room.jpg">Living room.jpg</a> · Linsenhejhej · CC BY-SA 3.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.4897119341563787">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/room.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="窗台盆栽" style="left:11.0%;top:48.0%;width:18.0%;height:15.000000000000002%"></i><i title="沙发" style="left:46.0%;top:48.0%;width:49.99999999999999%;height:50.0%"></i><i title="电脑" style="left:16.0%;top:69.0%;width:21.0%;height:23.00000000000001%"></i></div>
+    <b>输入画面</b><small>原图 +0.533 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.4897119341563787">
+    <img loading="lazy" alt="黄金分割　+0.583" src="../../TestAssets/Discovery/room.jpg" style="width:200.0%;left:-82.9998046875%;top:-85.1482421875%"></div>
+    <b>黄金分割　+0.583</b><small>面积 25% · 分差 +0.051<br>截断风险 沙发<br>引导 · 无提示</small></article><article><div class="pic" style="aspect-ratio:1.4897119341563785">
+    <img loading="lazy" alt="层次构图　+0.554" src="../../TestAssets/Discovery/room.jpg" style="width:116.27906976744188%;left:-8.139534883720932%;top:-8.139534883720932%"></div>
+    <b>层次构图　+0.554</b><small>面积 74% · 分差 +0.021<br>截断风险 沙发<br>引导 · 对齐</small></article><article><div class="pic" style="aspect-ratio:1.4897119341563787">
+    <img loading="lazy" alt="中心构图　+0.542" src="../../TestAssets/Discovery/room.jpg" style="width:200.0%;left:-94.7998046875%;top:-96.9482421875%"></div>
+    <b>中心构图　+0.542</b><small>面积 25% · 分差 +0.009<br>截断风险 沙发<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.4897119341563787">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/room.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="窗台盆栽" style="left:11.0%;top:48.0%;width:18.0%;height:15.000000000000002%"></i><i title="沙发" style="left:46.0%;top:48.0%;width:49.99999999999999%;height:50.0%"></i><i title="电脑" style="left:16.0%;top:69.0%;width:21.0%;height:23.00000000000001%"></i></div>
+    <b>输入画面</b><small>原图 +0.533 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.4897119341563787">
+    <img loading="lazy" alt="区域 1　+0.606" src="../../TestAssets/Discovery/room.jpg" style="width:200.0%;left:-100.0%;top:-50.0%"></div>
+    <b>区域 1　+0.606</b><small>面积 25% · 分差 +0.074<br>截断风险 沙发</small></article><article><div class="pic" style="aspect-ratio:1.4897119341563787">
+    <img loading="lazy" alt="区域 2　+0.569" src="../../TestAssets/Discovery/room.jpg" style="width:200.0%;left:-25.0%;top:-50.0%"></div>
+    <b>区域 2　+0.569</b><small>面积 25% · 分差 +0.036<br>截断风险 窗台盆栽、沙发、电脑</small></article><article><div class="pic" style="aspect-ratio:1.4897119341563787">
+    <img loading="lazy" alt="区域 3　+0.565" src="../../TestAssets/Discovery/room.jpg" style="width:200.0%;left:-75.0%;top:-100.0%"></div>
+    <b>区域 3　+0.565</b><small>面积 25% · 分差 +0.033<br>截断风险 沙发</small></article></div></section><section><h2>沙滩志愿者</h2><p>左侧两人、中间志愿者、右侧两人　·　<a href="https://commons.wikimedia.org/wiki/File:Crowded_beach.jpg">Crowded beach.jpg</a> · Strawser Bonnie, U.S. Fish and Wildlife Service · Public domain</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/beach.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="左侧两人" style="left:6.0%;top:28.000000000000004%;width:42.0%;height:28.000000000000004%"></i><i title="中间志愿者" style="left:31.0%;top:14.000000000000002%;width:21.000000000000004%;height:30.0%"></i><i title="右侧两人" style="left:54.0%;top:41.0%;width:44.99999999999999%;height:37.00000000000001%"></i></div>
+    <b>输入画面</b><small>原图 +0.294 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="原景　+0.294" src="../../TestAssets/Discovery/beach.jpg" style="width:100.0%;left:0.0%;top:0.0%"></div>
+    <b>原景　+0.294</b><small>面积 100% · 分差 +0.000<br>引导 · 无平移空间</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/beach.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="左侧两人" style="left:6.0%;top:28.000000000000004%;width:42.0%;height:28.000000000000004%"></i><i title="中间志愿者" style="left:31.0%;top:14.000000000000002%;width:21.000000000000004%;height:30.0%"></i><i title="右侧两人" style="left:54.0%;top:41.0%;width:44.99999999999999%;height:37.00000000000001%"></i></div>
+    <b>输入画面</b><small>原图 +0.294 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="区域 1　+0.334" src="../../TestAssets/Discovery/beach.jpg" style="width:200.0%;left:0.0%;top:-25.0%"></div>
+    <b>区域 1　+0.334</b><small>面积 25% · 分差 +0.041<br>完整保留 左侧两人<br>截断风险 中间志愿者</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="区域 2　+0.330" src="../../TestAssets/Discovery/beach.jpg" style="width:136.986301369863%;left:-9.246575342465754%;top:-36.986301369863014%"></div>
+    <b>区域 2　+0.330</b><small>面积 53% · 分差 +0.036<br>截断风险 左侧两人、中间志愿者、右侧两人</small></article><article><div class="pic" style="aspect-ratio:1.3333333333333333">
+    <img loading="lazy" alt="区域 3　+0.307" src="../../TestAssets/Discovery/beach.jpg" style="width:200.0%;left:-100.0%;top:-100.0%"></div>
+    <b>区域 3　+0.307</b><small>面积 25% · 分差 +0.013<br>截断风险 右侧两人</small></article></div></section><section><h2>超宽停车场</h2><p>红车、灰车　·　<a href="https://commons.wikimedia.org/wiki/File:Parking_lot.jpg">Parking lot.jpg</a> · yashbaldawa.4 · CC BY-SA 4.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:7.346938775510204">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/parking.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="红车" style="left:22.0%;top:68.0%;width:4.000000000000001%;height:25.0%"></i><i title="灰车" style="left:47.0%;top:66.0%;width:7.000000000000006%;height:25.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.413 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:7.346938775510204">
+    <img loading="lazy" alt="中心构图　+0.437" src="../../TestAssets/Discovery/parking.jpg" style="width:116.27906976744188%;left:-8.139534883720932%;top:-8.139534883720932%"></div>
+    <b>中心构图　+0.437</b><small>面积 74% · 分差 +0.024<br>截断风险 红车<br>引导 · 对齐</small></article><article><div class="pic" style="aspect-ratio:7.346938775510205">
+    <img loading="lazy" alt="三分法　+0.427" src="../../TestAssets/Discovery/parking.jpg" style="width:136.986301369863%;left:-8.532100813356164%;top:-1.8265946061643823%"></div>
+    <b>三分法　+0.427</b><small>面积 53% · 分差 +0.014<br>截断风险 红车、灰车<br>引导 · 无提示</small></article><article><div class="pic" style="aspect-ratio:7.346938775510203">
+    <img loading="lazy" alt="黄金分割　+0.385" src="../../TestAssets/Discovery/parking.jpg" style="width:200.00000000000003%;left:-71.63886718750001%;top:-38.248828125%"></div>
+    <b>黄金分割　+0.385</b><small>面积 25% · 分差 -0.028<br>截断风险 灰车<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:7.346938775510204">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/parking.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="红车" style="left:22.0%;top:68.0%;width:4.000000000000001%;height:25.0%"></i><i title="灰车" style="left:47.0%;top:66.0%;width:7.000000000000006%;height:25.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.413 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:7.346938775510204">
+    <img loading="lazy" alt="区域 1　+0.471" src="../../TestAssets/Discovery/parking.jpg" style="width:200.0%;left:-50.0%;top:0.0%"></div>
+    <b>区域 1　+0.471</b><small>面积 25% · 分差 +0.058</small></article><article><div class="pic" style="aspect-ratio:7.346938775510205">
+    <img loading="lazy" alt="区域 2　+0.431" src="../../TestAssets/Discovery/parking.jpg" style="width:136.986301369863%;left:-36.986301369863014%;top:-36.986301369863014%"></div>
+    <b>区域 2　+0.431</b><small>面积 53% · 分差 +0.018<br>完整保留 灰车</small></article><article><div class="pic" style="aspect-ratio:7.346938775510204">
+    <img loading="lazy" alt="区域 3　+0.427" src="../../TestAssets/Discovery/parking.jpg" style="width:200.0%;left:-25.0%;top:-100.0%"></div>
+    <b>区域 3　+0.427</b><small>面积 25% · 分差 +0.014<br>完整保留 红车、灰车</small></article></div></section><section><h2>等待过街</h2><p>亲子、并排行人　·　<a href="https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm">People waiting to cross the street.webm</a> · Amada44 · CC BY-SA 3.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/street.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="亲子" style="left:25.0%;top:25.0%;width:14.000000000000002%;height:69.0%"></i><i title="并排行人" style="left:48.0%;top:43.0%;width:24.0%;height:54.0%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.306 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="三分法　+0.306" src="frames/street.jpg" style="width:100.0%;left:0.0%;top:0.0%"></div>
+    <b>三分法　+0.306</b><small>面积 100% · 分差 +0.000<br>引导 · 无平移空间</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/street.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="亲子" style="left:25.0%;top:25.0%;width:14.000000000000002%;height:69.0%"></i><i title="并排行人" style="left:48.0%;top:43.0%;width:24.0%;height:54.0%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.306 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 1　+0.362" src="frames/street.jpg" style="width:200.0%;left:-100.0%;top:-100.0%"></div>
+    <b>区域 1　+0.362</b><small>面积 25% · 分差 +0.056<br>截断风险 并排行人</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 2　+0.312" src="frames/street.jpg" style="width:136.986301369863%;left:0.0%;top:0.0%"></div>
+    <b>区域 2　+0.312</b><small>面积 53% · 分差 +0.006<br>截断风险 亲子、并排行人</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 3　+0.306" src="frames/street.jpg" style="width:200.0%;left:-25.0%;top:-75.0%"></div>
+    <b>区域 3　+0.306</b><small>面积 25% · 分差 +0.000<br>截断风险 亲子、并排行人</small></article></div></section><section><h2>香港夜街</h2><p>行人上身、霓虹灯　·　<a href="https://commons.wikimedia.org/wiki/File:Vespero_en_Hong_Kong_Island_(2014)_02.webm">Vespero en Hong Kong Island (2014) 02.webm</a> · RG72 · CC BY-SA 4.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/2-3.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="行人上身" style="left:49.0%;top:49.0%;width:49.0%;height:39.0%"></i><i title="霓虹灯" style="left:33.0%;top:34.0%;width:32.0%;height:9.999999999999998%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.311 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="三分法　-0.214" src="frames/2-3.jpg" style="width:151.3720188472609%;left:-51.37201884726091%;top:-51.37201884726091%"></div>
+    <b>三分法　-0.214</b><small>面积 44% · 分差 -0.524<br>完整保留 行人上身<br>截断风险 霓虹灯<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/2-3.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="行人上身" style="left:49.0%;top:49.0%;width:49.0%;height:39.0%"></i><i title="霓虹灯" style="left:33.0%;top:34.0%;width:32.0%;height:9.999999999999998%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.311 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="区域 1　-0.158" src="frames/2-3.jpg" style="width:136.986301369863%;left:-36.986301369863014%;top:-36.986301369863014%"></div>
+    <b>区域 1　-0.158</b><small>面积 53% · 分差 -0.469<br>完整保留 行人上身、霓虹灯</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="区域 2　-0.384" src="frames/2-3.jpg" style="width:136.986301369863%;left:-36.986301369863014%;top:0.0%"></div>
+    <b>区域 2　-0.384</b><small>面积 53% · 分差 -0.695<br>完整保留 霓虹灯<br>截断风险 行人上身</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="区域 3　-0.687" src="frames/2-3.jpg" style="width:136.986301369863%;left:-9.246575342465754%;top:-18.493150684931507%"></div>
+    <b>区域 3　-0.687</b><small>面积 53% · 分差 -0.998<br>完整保留 霓虹灯<br>截断风险 行人上身</small></article></div></section><section><h2>草坪追逐</h2><p>黑犬、白犬　·　<a href="https://commons.wikimedia.org/wiki/File:Goldendoodle_and_Black_Lab_puppies_playing_in_slow_motion.webm">Goldendoodle and Black Lab puppies playing in slow motion.webm</a> · Tim Sweet · CC BY-SA 3.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/dogs.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="黑犬" style="left:23.0%;top:49.0%;width:11.999999999999996%;height:19.999999999999996%"></i><i title="白犬" style="left:48.0%;top:44.0%;width:9.999999999999998%;height:20.0%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.395 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="中心构图　+0.463" src="frames/dogs.jpg" style="width:200.0%;left:-50.0%;top:-50.0%"></div>
+    <b>中心构图　+0.463</b><small>面积 25% · 分差 +0.068<br>完整保留 白犬<br>截断风险 黑犬<br>引导 · 需其他动作</small></article><article><div class="pic" style="aspect-ratio:1.777777777777778">
+    <img loading="lazy" alt="黄金分割　+0.461" src="frames/dogs.jpg" style="width:200.0%;left:-67.69013261455629%;top:-43.29345194134448%"></div>
+    <b>黄金分割　+0.461</b><small>面积 25% · 分差 +0.066<br>完整保留 白犬<br>引导 · 对齐</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="三分法　+0.450" src="frames/dogs.jpg" style="width:200.0%;left:-72.5901326145563%;top:-71.79345194134447%"></div>
+    <b>三分法　+0.450</b><small>面积 25% · 分差 +0.056<br>完整保留 白犬<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/dogs.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="黑犬" style="left:23.0%;top:49.0%;width:11.999999999999996%;height:19.999999999999996%"></i><i title="白犬" style="left:48.0%;top:44.0%;width:9.999999999999998%;height:20.0%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.395 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 1　+0.468" src="frames/dogs.jpg" style="width:200.0%;left:-75.0%;top:-50.0%"></div>
+    <b>区域 1　+0.468</b><small>面积 25% · 分差 +0.073<br>完整保留 白犬</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 2　+0.403" src="frames/dogs.jpg" style="width:200.0%;left:-75.0%;top:-100.0%"></div>
+    <b>区域 2　+0.403</b><small>面积 25% · 分差 +0.009<br>截断风险 白犬</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 3　+0.402" src="frames/dogs.jpg" style="width:200.0%;left:-25.0%;top:-75.0%"></div>
+    <b>区域 3　+0.402</b><small>面积 25% · 分差 +0.007<br>完整保留 黑犬、白犬</small></article></div></section><section><h2>远处的小狗</h2><p>小狗　·　<a href="https://commons.wikimedia.org/wiki/File:Slow_motion_of_running_greyhound.webm">Slow motion of running greyhound.webm</a> · Supreme Chungus · CC BY-SA 4.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/running.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="小狗" style="left:21.0%;top:43.0%;width:9.0%;height:7.000000000000001%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.669 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:0.5624999999999999">
+    <img loading="lazy" alt="中心构图　+0.643" src="frames/running.jpg" style="width:116.27906976744188%;left:-8.139534883720932%;top:0.0%"></div>
+    <b>中心构图　+0.643</b><small>面积 74% · 分差 -0.027<br>引导 · 无提示</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="三分法　+0.552" src="frames/running.jpg" style="width:136.986301369863%;left:0.0%;top:-18.493150684931507%"></div>
+    <b>三分法　+0.552</b><small>面积 53% · 分差 -0.118<br>完整保留 小狗<br>引导 · 越界或超时</small></article><article><div class="pic" style="aspect-ratio:0.5624999999999999">
+    <img loading="lazy" alt="黄金分割　+0.502" src="frames/running.jpg" style="width:200.00000000000003%;left:-62.923046875000004%;top:-16.26396484375%"></div>
+    <b>黄金分割　+0.502</b><small>面积 25% · 分差 -0.167<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/running.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="小狗" style="left:21.0%;top:43.0%;width:9.0%;height:7.000000000000001%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.669 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="区域 1　+0.575" src="frames/running.jpg" style="width:136.986301369863%;left:-36.986301369863014%;top:0.0%"></div>
+    <b>区域 1　+0.575</b><small>面积 53% · 分差 -0.094<br>截断风险 小狗</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="区域 2　+0.560" src="frames/running.jpg" style="width:136.986301369863%;left:0.0%;top:0.0%"></div>
+    <b>区域 2　+0.560</b><small>面积 53% · 分差 -0.109<br>完整保留 小狗</small></article><article><div class="pic" style="aspect-ratio:0.5625">
+    <img loading="lazy" alt="区域 3　+0.493" src="frames/running.jpg" style="width:136.986301369863%;left:-18.493150684931507%;top:-27.73972602739726%"></div>
+    <b>区域 3　+0.493</b><small>面积 53% · 分差 -0.177<br>完整保留 小狗</small></article></div></section><section><h2>沿海山崖</h2><p>海岬、浪花　·　<a href="https://commons.wikimedia.org/wiki/File:Ocean_waves_at_L%C3%A6kjavik_beach,_Iceland.webm">Ocean waves at Lækjavik beach, Iceland.webm</a> · Alexander Grebenkov · CC BY 3.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/1-0.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="海岬" style="left:32.0%;top:26.0%;width:14.000000000000002%;height:18.0%"></i><i title="浪花" style="left:63.0%;top:51.0%;width:18.999999999999993%;height:29.000000000000004%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.415 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.777777777777778">
+    <img loading="lazy" alt="引导线　+0.443" src="frames/1-0.jpg" style="width:116.27906976744187%;left:0.0%;top:-8.139534883720932%"></div>
+    <b>引导线　+0.443</b><small>面积 74% · 分差 +0.028<br>引导 · 对齐</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="中心构图　+0.415" src="frames/1-0.jpg" style="width:100.0%;left:0.0%;top:0.0%"></div>
+    <b>中心构图　+0.415</b><small>面积 100% · 分差 +0.000<br>引导 · 无平移空间</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="引导线　+0.334" src="frames/1-0.jpg" style="width:200.0%;left:-67.48125%;top:-53.7025634765625%"></div>
+    <b>引导线　+0.334</b><small>面积 25% · 分差 -0.081<br>截断风险 海岬、浪花<br>引导 · 对齐</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="输入画面 · 第 2 秒" src="frames/1-0.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="海岬" style="left:32.0%;top:26.0%;width:14.000000000000002%;height:18.0%"></i><i title="浪花" style="left:63.0%;top:51.0%;width:18.999999999999993%;height:29.000000000000004%"></i></div>
+    <b>输入画面 · 第 2 秒</b><small>原图 +0.415 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 1　+0.447" src="frames/1-0.jpg" style="width:200.0%;left:-100.0%;top:-100.0%"></div>
+    <b>区域 1　+0.447</b><small>面积 25% · 分差 +0.032<br>完整保留 浪花</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 2　+0.354" src="frames/1-0.jpg" style="width:200.0%;left:-50.0%;top:-100.0%"></div>
+    <b>区域 2　+0.354</b><small>面积 25% · 分差 -0.061<br>截断风险 浪花</small></article><article><div class="pic" style="aspect-ratio:1.7777777777777777">
+    <img loading="lazy" alt="区域 3　+0.347" src="frames/1-0.jpg" style="width:136.986301369863%;left:-18.493150684931507%;top:-18.493150684931507%"></div>
+    <b>区域 3　+0.347</b><small>面积 53% · 分差 -0.068<br>完整保留 海岬、浪花</small></article></div></section><section><h2>画作细节对照</h2><p>圆形花纹、面具　·　<a href="https://commons.wikimedia.org/wiki/File:Busy_street.jpg">Busy street.jpg</a> · یکتا خوش قد · CC BY 4.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/busy.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="圆形花纹" style="left:81.0%;top:13.0%;width:14.999999999999991%;height:26.0%"></i><i title="面具" style="left:80.0%;top:52.0%;width:12.0%;height:26.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.527 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="三分法　+0.603" src="../../TestAssets/Discovery/busy.jpg" style="width:116.27906976744188%;left:-8.139534883720932%;top:0.0%"></div>
+    <b>三分法　+0.603</b><small>面积 74% · 分差 +0.076<br>截断风险 圆形花纹<br>引导 · 无提示</small></article><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="黄金分割　+0.603" src="../../TestAssets/Discovery/busy.jpg" style="width:156.25%;left:-40.60554809570313%;top:-25.632861328125%"></div>
+    <b>黄金分割　+0.603</b><small>面积 41% · 分差 +0.075<br>截断风险 圆形花纹、面具<br>引导 · 无提示</small></article><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="引导线　+0.498" src="../../TestAssets/Discovery/busy.jpg" style="width:200.0%;left:-100.0%;top:-50.0%"></div>
+    <b>引导线　+0.498</b><small>面积 25% · 分差 -0.029<br>截断风险 圆形花纹、面具<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/busy.jpg" style="width:100.0%;left:0.0%;top:0.0%"><i title="圆形花纹" style="left:81.0%;top:13.0%;width:14.999999999999991%;height:26.0%"></i><i title="面具" style="left:80.0%;top:52.0%;width:12.0%;height:26.0%"></i></div>
+    <b>输入画面</b><small>原图 +0.527 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="区域 1　+0.617" src="../../TestAssets/Discovery/busy.jpg" style="width:136.986301369863%;left:-18.493150684931507%;top:-9.246575342465754%"></div>
+    <b>区域 1　+0.617</b><small>面积 53% · 分差 +0.089<br>截断风险 圆形花纹、面具</small></article><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="区域 2　+0.516" src="../../TestAssets/Discovery/busy.jpg" style="width:136.986301369863%;left:-36.986301369863014%;top:-36.986301369863014%"></div>
+    <b>区域 2　+0.516</b><small>面积 53% · 分差 -0.011<br>完整保留 面具<br>截断风险 圆形花纹</small></article><article><div class="pic" style="aspect-ratio:1.4080834419817472">
+    <img loading="lazy" alt="区域 3　+0.495" src="../../TestAssets/Discovery/busy.jpg" style="width:136.986301369863%;left:0.0%;top:-36.986301369863014%"></div>
+    <b>区域 3　+0.495</b><small>面积 53% · 分差 -0.032</small></article></div></section><section><h2>抽象画对照 · 保留原景</h2><p>保留原景或不推荐　·　<a href="https://commons.wikimedia.org/wiki/File:Shopping_mall.jpg">Shopping mall.jpg</a> · Pavel Otdelnov · CC BY-SA 4.0</p><h3>本地构图</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/mall.jpg" style="width:100.0%;left:0.0%;top:0.0%"></div>
+    <b>输入画面</b><small>原图 +0.447 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="黄金分割　+0.468" src="../../TestAssets/Discovery/mall.jpg" style="width:200.0%;left:-4.200000000000004%;top:-27.800000000000004%"></div>
+    <b>黄金分割　+0.468</b><small>面积 25% · 分差 +0.022<br>引导 · 越界或超时</small></article><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="中心构图　+0.458" src="../../TestAssets/Discovery/mall.jpg" style="width:200.0%;left:-16.000000000000004%;top:-16.000000000000004%"></div>
+    <b>中心构图　+0.458</b><small>面积 25% · 分差 +0.011<br>引导 · 越界或超时</small></article><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="层次构图　+0.456" src="../../TestAssets/Discovery/mall.jpg" style="width:116.27906976744187%;left:-0.17209302325581824%;top:-0.17209302325581824%"></div>
+    <b>层次构图　+0.456</b><small>面积 74% · 分差 +0.009<br>引导 · 无提示</small></article></div><h3>实验 · 全图搜索</h3><div class="grid"><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="输入画面" src="../../TestAssets/Discovery/mall.jpg" style="width:100.0%;left:0.0%;top:0.0%"></div>
+    <b>输入画面</b><small>原图 +0.447 · 绿色标注供复核</small></article><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="区域 1　+0.501" src="../../TestAssets/Discovery/mall.jpg" style="width:200.0%;left:0.0%;top:-50.0%"></div>
+    <b>区域 1　+0.501</b><small>面积 25% · 分差 +0.054</small></article><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="区域 2　+0.496" src="../../TestAssets/Discovery/mall.jpg" style="width:200.0%;left:-100.0%;top:-25.0%"></div>
+    <b>区域 2　+0.496</b><small>面积 25% · 分差 +0.050</small></article><article><div class="pic" style="aspect-ratio:1.3414001728608471">
+    <img loading="lazy" alt="区域 3　+0.454" src="../../TestAssets/Discovery/mall.jpg" style="width:200.0%;left:-50.0%;top:-50.0%"></div>
+    <b>区域 3　+0.454</b><small>面积 25% · 分差 +0.008</small></article></div></section></main></html>

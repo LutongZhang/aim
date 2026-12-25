@@ -1,0 +1,82 @@
+{
+  "version": "2.0",
+  "requestId": "r1",
+  "frameId": "wide1",
+  "provider": "openai",
+  "plans": [
+    {
+      "id": "openai1",
+      "title": "低机位人景",
+      "composition": "thirds",
+      "score": 91,
+      "reason": "降低机位，保留右侧山峰",
+      "preview": {
+        "type": "reference",
+        "x": 0.215,
+        "y": 0.27,
+        "size": 0.5
+      },
+      "visual": {
+        "anchors": [
+          {
+            "id": "p",
+            "kind": "person",
+            "label": "左侧人物",
+            "sourceBox": {
+              "x": 0.34,
+              "y": 0.4,
+              "width": 0.08,
+              "height": 0.3
+            },
+            "target": {
+              "cx": 0.33,
+              "cy": 0.56,
+              "height": 0.6
+            },
+            "required": true
+          },
+          {
+            "id": "m",
+            "kind": "landmark",
+            "label": "雪山主峰",
+            "sourceBox": {
+              "x": 0.5,
+              "y": 0.32,
+              "width": 0.15,
+              "height": 0.1
+            },
+            "target": {
+              "cx": 0.67,
+              "cy": 0.2,
+              "height": null
+            },
+            "required": true
+          }
+        ],
+        "relations": [
+          {
+            "a": "p",
+            "b": "m",
+            "rule": "leftOf",
+            "gap": 0.04
+          }
+        ]
+      },
+      "geometry": {
+        "pitch": {
+          "targetDeg": 8,
+          "toleranceDeg": 3
+        },
+        "roll": {
+          "targetDeg": 0,
+          "toleranceDeg": 2
+        },
+        "preferredZoom": 1
+      },
+      "movement": {
+        "direction": "lower",
+        "estimatedDistanceCm": null
+      }
+    }
+  ]
+}

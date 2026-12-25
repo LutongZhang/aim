@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aim v1 request",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "frameId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "mime": {
+          "enum": [
+            "image/jpeg",
+            "image/png"
+          ]
+        },
+        "widthPx": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "heightPx": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "mime",
+        "widthPx",
+        "heightPx"
+      ],
+      "additionalProperties": false
+    },
+    "context": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "pitchDeg": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rollDeg": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "horizontalFovDeg": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 179
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verticalFovDeg": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 179
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceZoom": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "availableZooms": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 20
+              },
+              "minItems": 0,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "pitchDeg",
+            "rollDeg",
+            "horizontalFovDeg",
+            "verticalFovDeg",
+            "sourceZoom",
+            "availableZooms"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maxPlans": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    }
+  },
+  "required": [
+    "version",
+    "requestId",
+    "frameId",
+    "image",
+    "context",
+    "maxPlans"
+  ],
+  "additionalProperties": false,
+  "$defs": {}
+}

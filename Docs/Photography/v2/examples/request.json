@@ -1,0 +1,24 @@
+{
+  "version": "2.0",
+  "requestId": "r1",
+  "frameId": "wide1",
+  "image": {
+    "mime": "image/jpeg",
+    "widthPx": 1500,
+    "heightPx": 2000
+  },
+  "context": {
+    "pitchDeg": -12,
+    "rollDeg": 2,
+    "horizontalFovDeg": 96,
+    "verticalFovDeg": 112,
+    "sourceZoom": 0.5,
+    "availableZooms": [
+      0.5,
+      1,
+      2
+    ],
+    "subjectDistanceCm": null
+  },
+  "maxPlans": 3
+}

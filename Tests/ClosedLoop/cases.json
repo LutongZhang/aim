@@ -1,0 +1,8 @@
+[
+  {"id":"CL01","name":"取景偏右","dx":0.075,"dy":0,"side":0.73,"expected":["left"],"reverse":false},
+  {"id":"CL02","name":"取景偏左","dx":-0.034,"dy":0,"side":0.64,"expected":["right"],"reverse":false},
+  {"id":"CL03","name":"取景偏下","dx":0,"dy":0.07,"side":0.73,"expected":["up"],"reverse":false},
+  {"id":"CL04","name":"取景偏上","dx":0,"dy":-0.07,"side":0.73,"expected":["down"],"reverse":false},
+  {"id":"CL05","name":"取景偏右上","dx":0.065,"dy":-0.06,"side":0.73,"expected":["left","down"],"reverse":false},
+  {"id":"CL06","name":"故意反向执行","dx":0.075,"dy":0,"side":0.73,"expected":["left"],"reverse":true}
+]

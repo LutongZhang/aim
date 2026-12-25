@@ -1,0 +1,485 @@
+[
+  {
+    "outcome" : "aligned",
+    "passed" : true,
+    "scenario" : {
+      "dx" : 0.075,
+      "dy" : 0,
+      "expected" : [
+        "left"
+      ],
+      "id" : "CL01",
+      "name" : "取景偏右",
+      "reverse" : false,
+      "side" : 0.73
+    },
+    "steps" : [
+      {
+        "direction" : "left",
+        "measured" : {
+          "axisError" : 0.10066909975669097,
+          "footroom" : 0.06258549931600547,
+          "headroom" : 0.21238030095759233,
+          "verticalError" : 3.631283794311644e-06
+        },
+        "rect" : [
+          [
+            60,
+            171
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "left",
+        "measured" : {
+          "axisError" : 0.06466302367941712,
+          "footroom" : 0.06258549931600547,
+          "headroom" : 0.21238030095759233,
+          "verticalError" : 3.631283794311644e-06
+        },
+        "rect" : [
+          [
+            40,
+            171
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "",
+        "measured" : {
+          "axisError" : 0.030054644808743147,
+          "footroom" : 0.06258549931600547,
+          "headroom" : 0.21238030095759233,
+          "verticalError" : 3.631283794311644e-06
+        },
+        "rect" : [
+          [
+            21,
+            171
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "ready"
+      }
+    ]
+  },
+  {
+    "outcome" : "aligned",
+    "passed" : true,
+    "scenario" : {
+      "dx" : -0.034,
+      "dy" : 0,
+      "expected" : [
+        "right"
+      ],
+      "id" : "CL02",
+      "name" : "取景偏左",
+      "reverse" : false,
+      "side" : 0.64
+    },
+    "steps" : [
+      {
+        "direction" : "right",
+        "measured" : {
+          "axisError" : 0.05647955647955649,
+          "footroom" : 0.062012480499219966,
+          "headroom" : 0.11115444617784712,
+          "verticalError" : 0.0009401785779306565
+        },
+        "rect" : [
+          [
+            0,
+            255
+          ],
+          [
+            481,
+            641
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "",
+        "measured" : {
+          "axisError" : 0.021136521136521147,
+          "footroom" : 0.062012480499219966,
+          "headroom" : 0.11115444617784712,
+          "verticalError" : 0.0009401785779306565
+        },
+        "rect" : [
+          [
+            17,
+            255
+          ],
+          [
+            481,
+            641
+          ]
+        ],
+        "state" : "ready"
+      }
+    ]
+  },
+  {
+    "outcome" : "aligned",
+    "passed" : true,
+    "scenario" : {
+      "dx" : 0,
+      "dy" : 0.07,
+      "expected" : [
+        "up"
+      ],
+      "id" : "CL03",
+      "name" : "取景偏下",
+      "reverse" : false,
+      "side" : 0.73
+    },
+    "steps" : [
+      {
+        "direction" : "up",
+        "measured" : {
+          "axisError" : 0.002732240437158473,
+          "footroom" : 0.15834473324213405,
+          "headroom" : 0.11662106703146374,
+          "verticalError" : 0.09575560264233428
+        },
+        "rect" : [
+          [
+            3,
+            241
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "up",
+        "measured" : {
+          "axisError" : 0.002732240437158473,
+          "footroom" : 0.12277701778385773,
+          "headroom" : 0.15218878248974008,
+          "verticalError" : 0.060187887184057945
+        },
+        "rect" : [
+          [
+            3,
+            215
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "",
+        "measured" : {
+          "axisError" : 0.002732240437158473,
+          "footroom" : 0.0872093023255814,
+          "headroom" : 0.1877564979480164,
+          "verticalError" : 0.02462017172578161
+        },
+        "rect" : [
+          [
+            3,
+            189
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "ready"
+      }
+    ]
+  },
+  {
+    "outcome" : "aligned",
+    "passed" : true,
+    "scenario" : {
+      "dx" : 0,
+      "dy" : -0.07,
+      "expected" : [
+        "down"
+      ],
+      "id" : "CL04",
+      "name" : "取景偏上",
+      "reverse" : false,
+      "side" : 0.73
+    },
+    "steps" : [
+      {
+        "direction" : "down",
+        "measured" : {
+          "axisError" : 0.002732240437158473,
+          "footroom" : -0.03317373461012312,
+          "headroom" : 0.3081395348837209,
+          "verticalError" : 0.0957628652099229
+        },
+        "rect" : [
+          [
+            3,
+            101
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "down",
+        "measured" : {
+          "axisError" : 0.002732240437158473,
+          "footroom" : 0.0010259917920656635,
+          "headroom" : 0.27393980848153215,
+          "verticalError" : 0.06156313880773412
+        },
+        "rect" : [
+          [
+            3,
+            126
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "",
+        "measured" : {
+          "axisError" : 0.002732240437158473,
+          "footroom" : 0.036593707250342,
+          "headroom" : 0.23837209302325582,
+          "verticalError" : 0.025995423349457786
+        },
+        "rect" : [
+          [
+            3,
+            152
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "ready"
+      }
+    ]
+  },
+  {
+    "outcome" : "aligned",
+    "passed" : true,
+    "scenario" : {
+      "dx" : 0.065,
+      "dy" : -0.06,
+      "expected" : [
+        "left",
+        "down"
+      ],
+      "id" : "CL05",
+      "name" : "取景偏右上",
+      "reverse" : false,
+      "side" : 0.73
+    },
+    "steps" : [
+      {
+        "direction" : "left",
+        "measured" : {
+          "axisError" : 0.08652094717668488,
+          "footroom" : -0.019493844049247606,
+          "headroom" : 0.29445964432284544,
+          "verticalError" : 0.08208297464904739
+        },
+        "rect" : [
+          [
+            52,
+            111
+          ],
+          [
+            549,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "down",
+        "measured" : {
+          "axisError" : 0.051399026763990274,
+          "footroom" : -0.019493844049247606,
+          "headroom" : 0.29445964432284544,
+          "verticalError" : 0.08208297464904739
+        },
+        "rect" : [
+          [
+            33,
+            111
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "left",
+        "measured" : {
+          "axisError" : 0.051399026763990274,
+          "footroom" : 0.014705882352941176,
+          "headroom" : 0.2602599179206566,
+          "verticalError" : 0.047883248246858606
+        },
+        "rect" : [
+          [
+            33,
+            136
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "down",
+        "measured" : {
+          "axisError" : 0.016727493917274905,
+          "footroom" : 0.014705882352941176,
+          "headroom" : 0.2602599179206566,
+          "verticalError" : 0.047883248246858606
+        },
+        "rect" : [
+          [
+            14,
+            136
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "",
+        "measured" : {
+          "axisError" : 0.016727493917274905,
+          "footroom" : 0.05027359781121751,
+          "headroom" : 0.2246922024623803,
+          "verticalError" : 0.012315532788582273
+        },
+        "rect" : [
+          [
+            14,
+            162
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "ready"
+      }
+    ]
+  },
+  {
+    "outcome" : "diverging",
+    "passed" : true,
+    "scenario" : {
+      "dx" : 0.075,
+      "dy" : 0,
+      "expected" : [
+        "left"
+      ],
+      "id" : "CL06",
+      "name" : "故意反向执行",
+      "reverse" : true,
+      "side" : 0.73
+    },
+    "steps" : [
+      {
+        "direction" : "left",
+        "measured" : {
+          "axisError" : 0.10066909975669097,
+          "footroom" : 0.06258549931600547,
+          "headroom" : 0.21238030095759233,
+          "verticalError" : 3.631283794311644e-06
+        },
+        "rect" : [
+          [
+            60,
+            171
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "left",
+        "measured" : {
+          "axisError" : 0.1353406326034063,
+          "footroom" : 0.06258549931600547,
+          "headroom" : 0.21238030095759233,
+          "verticalError" : 3.631283794311644e-06
+        },
+        "rect" : [
+          [
+            79,
+            171
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      },
+      {
+        "direction" : "left",
+        "measured" : {
+          "axisError" : 0.17001216545012163,
+          "footroom" : 0.06258549931600547,
+          "headroom" : 0.21238030095759233,
+          "verticalError" : 3.631283794311644e-06
+        },
+        "rect" : [
+          [
+            98,
+            171
+          ],
+          [
+            548,
+            731
+          ]
+        ],
+        "state" : "aligning"
+      }
+    ]
+  }
+]

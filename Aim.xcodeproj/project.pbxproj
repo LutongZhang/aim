@@ -1,0 +1,206 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+BB0000000000000000000001 = {isa = PBXBuildFile; fileRef = BB0000000000000000000002; };
+BB0000000000000000000003 = {isa = PBXBuildFile; fileRef = BB0000000000000000000004; };
+BB0000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (BB0000000000000000000003,); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000F /* Aim/Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008 /* Aim/Camera.swift */; };
+		000000000000000000000010 /* Aim/Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000009 /* Aim/Guide.swift */; };
+AA0000000000000000000004 = {isa = PBXBuildFile; fileRef = AA0000000000000000000002; };
+AA0000000000000000000005 = {isa = PBXBuildFile; fileRef = AA0000000000000000000003; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+BB0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Photography.swift; sourceTree = "<group>"; };
+BB0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.json; path = Docs/Photography/v2/response.schema.json; sourceTree = "<group>"; };
+		000000000000000000000008 /* Aim/Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Camera.swift; sourceTree = "<group>"; };
+		000000000000000000000009 /* Aim/Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Guide.swift; sourceTree = "<group>"; };
+		00000000000000000000000A /* Aim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Aim.app; sourceTree = BUILT_PRODUCTS_DIR; };
+AA0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Replay.swift; sourceTree = "<group>"; };
+AA0000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimUITests/ReplayTests.swift; sourceTree = "<group>"; };
+AA0000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = AimUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		000000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+BB0000000000000000000002,
+BB0000000000000000000004,
+AA0000000000000000000002,
+AA0000000000000000000003,
+				000000000000000000000008 /* Aim/Camera.swift */,
+				000000000000000000000009 /* Aim/Guide.swift */,
+				000000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000006,
+				00000000000000000000000A /* Aim.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000005 /* Aim */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000000B /* Build configuration list for PBXNativeTarget "Aim" */;
+			buildPhases = (
+				00000000000000000000000C /* Sources */,
+BB0000000000000000000005,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Aim;
+			productName = Aim;
+			productReference = 00000000000000000000000A /* Aim.app */;
+			productType = "com.apple.product-type.application";
+		};
+AA0000000000000000000008 = {isa = PBXTargetDependency; target = 000000000000000000000005; };
+ AA0000000000000000000001 = {isa = PBXNativeTarget; buildConfigurationList = AA0000000000000000000009; buildPhases = (AA0000000000000000000007,); buildRules = (); dependencies = (AA0000000000000000000008,); name = AimUITests; productName = AimUITests; productReference = AA0000000000000000000006; productType = "com.apple.product-type.bundle.ui-testing"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+			};
+			buildConfigurationList = 000000000000000000000002 /* Build configuration list for PBXProject "Aim" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000003;
+			productRefGroup = 000000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+AA0000000000000000000001,
+				000000000000000000000005 /* Aim */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		00000000000000000000000C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+AA0000000000000000000004,
+				00000000000000000000000F /* Aim/Camera.swift in Sources */,
+				000000000000000000000010 /* Aim/Guide.swift in Sources */,
+BB0000000000000000000001,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+AA0000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AA0000000000000000000005,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		000000000000000000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		00000000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 9;
+				DEVELOPMENT_TEAM = LSXGJY3DQG;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "对准";
+				INFOPLIST_KEY_NSMotionUsageDescription = "用于在取景时显示水平和仰俯角度";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "仅当你选择局域网内的自有服务时连接该服务";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于实时分析构图，并在你点击快门时拍照";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存自动处理后的照片到相册";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aimcamera.personal.p9e27da;
+				PRODUCT_NAME = Aim;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		00000000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 9;
+				DEVELOPMENT_TEAM = LSXGJY3DQG;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "对准";
+				INFOPLIST_KEY_NSMotionUsageDescription = "用于在取景时显示水平和仰俯角度";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "仅当你选择局域网内的自有服务时连接该服务";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于实时分析构图，并在你点击快门时拍照";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存自动处理后的照片到相册";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aimcamera.personal.p9e27da;
+				PRODUCT_NAME = Aim;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+AA000000000000000000000A = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.aimcamera.ReplayTests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Aim; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+AA000000000000000000000B = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.aimcamera.ReplayTests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Aim; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000002 /* Build configuration list for PBXProject "Aim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000006 /* Debug */,
+				000000000000000000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000000B /* Build configuration list for PBXNativeTarget "Aim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000D /* Debug */,
+				00000000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+AA0000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (AA000000000000000000000A, AA000000000000000000000B,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}

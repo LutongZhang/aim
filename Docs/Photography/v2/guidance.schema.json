@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aim v2 guidance",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "2.0"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "frameId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "planId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state": {
+      "enum": [
+        "moving",
+        "aligning",
+        "evaluating",
+        "lost",
+        "ready",
+        "replan"
+      ]
+    },
+    "provider": {
+      "enum": [
+        "local",
+        "openai"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "visual": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "geometry": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "scene": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "cameraReady": {
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "visual",
+        "geometry",
+        "scene",
+        "cameraReady"
+      ],
+      "additionalProperties": false
+    },
+    "stableMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "anchorId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "currentBox": {
+            "$ref": "#/$defs/rect"
+          },
+          "targetBox": {
+            "$ref": "#/$defs/rect"
+          },
+          "matchScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "aligned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "anchorId",
+          "targetBox",
+          "matchScore",
+          "aligned"
+        ]
+      },
+      "maxItems": 5
+    },
+    "suggestion": {
+      "type": "object",
+      "required": [
+        "action",
+        "direction",
+        "required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "pan",
+            "tilt",
+            "roll",
+            "subject",
+            "scale",
+            "translate"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right",
+            "clockwise",
+            "counterclockwise",
+            "closer",
+            "farther",
+            "lower",
+            "raise"
+          ]
+        },
+        "required": {
+          "const": false
+        }
+      }
+    },
+    "detail": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "requestId",
+    "frameId",
+    "planId",
+    "sequence",
+    "state",
+    "provider",
+    "checks",
+    "stableMs",
+    "matches"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "matches": {
+            "minItems": 1
+          },
+          "stableMs": {
+            "minimum": 600
+          },
+          "checks": {
+            "properties": {
+              "visual": {
+                "const": "pass"
+              },
+              "geometry": {
+                "const": "pass"
+              },
+              "scene": {
+                "const": "pass"
+              },
+              "cameraReady": {
+                "const": "pass"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "suggestion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "aligning"
+          }
+        }
+      }
+    }
+  ]
+}

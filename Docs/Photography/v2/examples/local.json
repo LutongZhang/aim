@@ -1,0 +1,76 @@
+{
+  "version": "2.0",
+  "requestId": "r1",
+  "frameId": "wide1",
+  "provider": "local",
+  "plans": [
+    {
+      "id": "local1",
+      "title": "人景三分",
+      "composition": "thirds",
+      "score": null,
+      "reason": "人物靠左，露出右侧山峰",
+      "preview": {
+        "type": "crop",
+        "x": 0.215,
+        "y": 0.27,
+        "size": 0.5
+      },
+      "visual": {
+        "anchors": [
+          {
+            "id": "p",
+            "kind": "person",
+            "label": "左侧人物",
+            "sourceBox": {
+              "x": 0.34,
+              "y": 0.4,
+              "width": 0.08,
+              "height": 0.3
+            },
+            "target": {
+              "cx": 0.33,
+              "cy": 0.56,
+              "height": 0.6
+            },
+            "required": true
+          },
+          {
+            "id": "m",
+            "kind": "landmark",
+            "label": "雪山主峰",
+            "sourceBox": {
+              "x": 0.5,
+              "y": 0.32,
+              "width": 0.15,
+              "height": 0.1
+            },
+            "target": {
+              "cx": 0.67,
+              "cy": 0.2,
+              "height": null
+            },
+            "required": true
+          }
+        ],
+        "relations": [
+          {
+            "a": "p",
+            "b": "m",
+            "rule": "leftOf",
+            "gap": 0.04
+          }
+        ]
+      },
+      "geometry": {
+        "pitch": null,
+        "roll": {
+          "targetDeg": 0,
+          "toleranceDeg": 2
+        },
+        "preferredZoom": 1
+      },
+      "movement": null
+    }
+  ]
+}
