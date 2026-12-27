@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1470" viewBox="0 0 1280 1470" role="img" aria-labelledby="title desc">
+<title id="title">Aim 相机代码流程图</title><desc id="desc">从相机预览、稳定取景、本地或可选 AI 推荐到选卡、实时引导、手动快门和保存。</desc>
+<defs>
+<marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#08796e" d="M0 0L10 5 0 10z"/></marker>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#3656ac" d="M0 0L10 5 0 10z"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#a05317" d="M0 0L10 5 0 10z"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#55707e" d="M0 0L10 5 0 10z"/></marker>
+</defs><style>text{font-family:"PingFang SC","Microsoft YaHei",sans-serif}.code{font-family:Menlo,monospace;letter-spacing:-.3px}</style>
+<rect width="1280" height="1470" fill="#f5f8f8"/>
+<text x="54" y="51" font-size="17" fill="#08796e" font-weight="700" text-anchor="start" class="code">AIM    /    iOS CAMERA</text>
+<text x="54" y="106" font-size="42" fill="#162e39" font-weight="700" text-anchor="start" class="">从取景到成片</text>
+<text x="340" y="102" font-size="23" fill="#55707e" font-weight="500" text-anchor="start" class="">相机代码流程图</text>
+<rect x="806" y="82" width="13" height="13" rx="4" fill="#08796e" stroke="none" stroke-width="1.5"/>
+<text x="828" y="96" font-size="16" fill="#162e39" font-weight="500" text-anchor="start" class="">主流程</text>
+<rect x="924" y="82" width="13" height="13" rx="4" fill="#3656ac" stroke="none" stroke-width="1.5"/>
+<text x="946" y="96" font-size="16" fill="#162e39" font-weight="500" text-anchor="start" class="">可选 AI</text>
+<rect x="1055" y="82" width="13" height="13" rx="4" fill="#a05317" stroke="none" stroke-width="1.5"/>
+<text x="1077" y="96" font-size="16" fill="#162e39" font-weight="500" text-anchor="start" class="">中断与重试</text>
+<text x="54" y="156" font-size="18" fill="#08796e" font-weight="650" text-anchor="start" class="code">01</text>
+<text x="95" y="156" font-size="19" fill="#162e39" font-weight="650" text-anchor="start" class="">预览与选主体</text>
+<rect x="57" y="182" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="230" y="212" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">启动相机</text>
+<text x="230" y="238" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">配置镜头与视频、照片输出</text>
+<text x="230" y="264" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">setup → captureOutput</text>
+<rect x="467" y="182" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="640" y="212" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">分析预览帧</text>
+<text x="640" y="238" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">检测人、宠物和物体，显示白框</text>
+<text x="640" y="264" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">SubjectSeed.detect</text>
+<rect x="877" y="182" width="346" height="102" rx="14" fill="#fff" stroke="#cedbe1" stroke-width="1.5"/>
+<text x="1050" y="212" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">点选或更换主体</text>
+<text x="1050" y="238" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">清空旧方案，按点击位置重新识别</text>
+<text x="1050" y="264" font-size="14" fill="#55707e" font-weight="500" text-anchor="middle" class="code">selectSubject → startPreview</text>
+<path d="M403 233H466" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<path d="M877 233H814" fill="none" stroke="#55707e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a3)"/>
+<path d="M640 284V339" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<rect x="467" y="340" width="346" height="102" rx="14" fill="#e0f4ef" stroke="#75bbac" stroke-width="1.5"/>
+<text x="640" y="370" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">请求推荐并等待稳定</text>
+<text x="640" y="396" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">保持当前镜头和倍率，稳定后重测</text>
+<text x="640" y="422" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">recommend → consume → rank</text>
+<rect x="877" y="340" width="346" height="102" rx="14" fill="#fff6ea" stroke="#f1cca3" stroke-width="1.5"/>
+<text x="1050" y="370" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">暂停本次推荐</text>
+<text x="1050" y="396" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">等待超过 12 秒，或点选主体丢失</text>
+<text x="1050" y="422" font-size="14" fill="#a05317" font-weight="500" text-anchor="middle" class="code">Stillness.ready / locked</text>
+<path d="M813 391H876" fill="none" stroke="#a05317" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a2)"/>
+<path d="M1050 340V285" fill="none" stroke="#a05317" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a2)"/>
+<rect x="57" y="340" width="346" height="102" rx="14" fill="#fff" stroke="#cedbe1" stroke-width="1.5"/>
+<text x="230" y="370" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">站位建议</text>
+<text x="230" y="396" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">单独入口，选择人形预览</text>
+<text x="230" y="422" font-size="14" fill="#55707e" font-weight="500" text-anchor="middle" class="code">planShot → standingOptions</text>
+<path d="M467 391H404" fill="none" stroke="#55707e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a3)"/>
+<text x="54" y="497" font-size="18" fill="#08796e" font-weight="650" text-anchor="start" class="code">02</text>
+<text x="95" y="497" font-size="19" fill="#162e39" font-weight="650" text-anchor="start" class="">生成并选择方案</text>
+<rect x="467" y="532" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="640" y="562" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">本地构图</text>
+<text x="640" y="588" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">生成候选，校验取景范围并评分</text>
+<text x="640" y="614" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">LocalScene.ranked</text>
+<rect x="877" y="532" width="346" height="102" rx="14" fill="#eff3ff" stroke="#b5c6f2" stroke-width="1.5"/>
+<text x="1050" y="562" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">OpenAI 构图</text>
+<text x="1050" y="588" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">发送稳定帧，核对主体与镜头可达性</text>
+<text x="1050" y="614" font-size="14" fill="#3656ac" font-weight="500" text-anchor="middle" class="code">sendScene → CompositionFrame.cards</text>
+<path d="M640 442V531" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<path d="M761 442V502H1050V531" fill="none" stroke="#3656ac" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a1)"/>
+<text x="931" y="488" font-size="15" fill="#3656ac" font-weight="550" text-anchor="middle" class="">开关开启且本次选择 AI</text>
+<rect x="467" y="693" width="346" height="102" rx="14" fill="#e0f4ef" stroke="#75bbac" stroke-width="1.5"/>
+<text x="640" y="723" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">展示候选卡片</text>
+<text x="640" y="749" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">可切换来源，点选后停止等待</text>
+<text x="640" y="775" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">renderOptions → pick</text>
+<path d="M403 583H466" fill="none" stroke="#55707e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a3)"/>
+<path d="M640 634V692" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<path d="M1050 634V668H750V692" fill="none" stroke="#3656ac" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a1)"/>
+<path d="M230 442V464H30V744H466" fill="none" stroke="#55707e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a3)"/>
+<rect x="877" y="693" width="346" height="102" rx="14" fill="#fff6ea" stroke="#f1cca3" stroke-width="1.5"/>
+<text x="1050" y="723" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">拒绝过期方案</text>
+<text x="1050" y="749" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">画面已变化时，回到原景重新推荐</text>
+<text x="1050" y="775" font-size="14" fill="#a05317" font-weight="500" text-anchor="middle" class="code">sameCompositionView</text>
+<path d="M813 744H876" fill="none" stroke="#a05317" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a2)"/>
+<rect x="57" y="532" width="346" height="102" rx="14" fill="#fff" stroke="#cedbe1" stroke-width="1.5"/>
+<text x="230" y="562" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">主体约束</text>
+<text x="230" y="588" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">点选锁定对象，自动框仅作提示</text>
+<text x="230" y="614" font-size="14" fill="#55707e" font-weight="500" text-anchor="middle" class="code">SubjectSeed.userSelected</text>
+<rect x="467" y="845" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="640" y="875" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">执行所选方案</text>
+<text x="640" y="901" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">切换镜头，计算倍率并设置相机</text>
+<text x="640" y="927" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">pickConfirmed → beginShot</text>
+<path d="M640 795V844" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<rect x="877" y="845" width="346" height="102" rx="14" fill="#fff6ea" stroke="#f1cca3" stroke-width="1.5"/>
+<text x="1050" y="875" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">镜头不可达</text>
+<text x="1050" y="901" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">提示重算，或按当前画面拍摄</text>
+<text x="1050" y="927" font-size="14" fill="#a05317" font-weight="500" text-anchor="middle" class="code">viewUnavailable</text>
+<path d="M813 896H876" fill="none" stroke="#a05317" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a2)"/>
+<text x="54" y="970" font-size="18" fill="#08796e" font-weight="650" text-anchor="start" class="code">03</text>
+<text x="95" y="970" font-size="19" fill="#162e39" font-weight="650" text-anchor="start" class="">逐帧引导</text>
+<rect x="57" y="997" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="230" y="1027" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">更新当前主体位置</text>
+<text x="230" y="1053" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">匹配新帧，测光并判断运动</text>
+<text x="230" y="1079" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">AnchorTracker.update → consume</text>
+<rect x="467" y="997" width="346" height="102" rx="14" fill="#e0f4ef" stroke="#75bbac" stroke-width="1.5"/>
+<text x="640" y="1027" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">对照目标构图</text>
+<text x="640" y="1053" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">检查位置、比例、角度及相机状态</text>
+<text x="640" y="1079" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">steer → MultiGuide.update</text>
+<rect x="877" y="997" width="346" height="102" rx="14" fill="#fff6ea" stroke="#f1cca3" stroke-width="1.5"/>
+<text x="1050" y="1027" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">未就绪</text>
+<text x="1050" y="1053" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">调整取景、重新找回主体或重算</text>
+<text x="1050" y="1079" font-size="14" fill="#a05317" font-weight="500" text-anchor="middle" class="code">aligning / lost / replan</text>
+<path d="M640 947V966H230V996" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<path d="M403 1048H466" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<path d="M813 1048H876" fill="none" stroke="#a05317" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a2)"/>
+<path d="M1050 1099V1134H654M626 1134H230V1100" fill="none" stroke="#a05317" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a2)"/>
+<text x="907" y="1123" font-size="15" fill="#a05317" font-weight="550" text-anchor="middle" class="">调整后持续更新</text>
+<rect x="467" y="1171" width="346" height="102" rx="14" fill="#e0f4ef" stroke="#75bbac" stroke-width="1.5"/>
+<text x="640" y="1201" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">已就绪</text>
+<text x="640" y="1227" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">轻触反馈，等待用户按快门</text>
+<text x="640" y="1253" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">Guidance.ready</text>
+<path d="M640 1099V1170" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<text x="54" y="1230" font-size="18" fill="#08796e" font-weight="650" text-anchor="start" class="code">04</text>
+<text x="95" y="1230" font-size="19" fill="#162e39" font-weight="650" text-anchor="start" class="">手动拍摄</text>
+<rect x="57" y="1320" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="230" y="1350" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">点击快门</text>
+<text x="230" y="1376" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">相机会话可用且空闲即可拍摄</text>
+<text x="230" y="1402" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">tap → shoot</text>
+<rect x="467" y="1320" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="640" y="1350" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">获取原生照片</text>
+<text x="640" y="1376" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">当前镜头拍摄，保留照片元数据</text>
+<text x="640" y="1402" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">AVCapturePhotoOutput</text>
+<rect x="877" y="1320" width="346" height="102" rx="14" fill="#fff" stroke="#a3d2ca" stroke-width="1.5"/>
+<text x="1050" y="1350" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">保存到相册</text>
+<text x="1050" y="1376" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">完成回调，恢复预览与控件</text>
+<text x="1050" y="1402" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">photoOutput → finish</text>
+<path d="M640 1273V1294H230V1319" fill="none" stroke="#55707e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a3)"/>
+<path d="M403 1371H466" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<path d="M813 1371H876" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
+<text x="57" y="1264" font-size="17" fill="#55707e" font-weight="500" text-anchor="start" class="">可跳过推荐或对齐，直接按快门。</text>
+<text x="1223" y="1452" font-size="14" fill="#55707e" font-weight="400" text-anchor="end" class="code">Aim  /  Camera.swift  ·  Photography.swift  ·  Composition.swift  ·  Guide.swift</text>
+</svg>

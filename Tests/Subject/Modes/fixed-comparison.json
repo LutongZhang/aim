@@ -1,0 +1,3866 @@
+{
+  "summary": {
+    "total": 137,
+    "previouslyPassed": 115,
+    "nowPassed": 129,
+    "retainedPasses": 115,
+    "fixed": 14,
+    "regressed": 0,
+    "stillFailed": 8
+  },
+  "trials": [
+    {
+      "file": "Special/cat.jpg",
+      "scene": "雪地猫",
+      "tap": [
+        0.58,
+        0.51
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.895996063137387,
+      "lockedIoU": 0.895996063137387,
+      "retained": 1,
+      "finalIoU": 0.895996063137387,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/cat.jpg",
+      "scene": "雪地猫",
+      "tap": [
+        0.58,
+        0.51
+      ],
+      "mode": "层次构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.895996063137387,
+      "lockedIoU": 0.895996063137387,
+      "retained": 1,
+      "finalIoU": 0.895996063137387,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/dog.jpg",
+      "scene": "金毛犬",
+      "tap": [
+        0.57,
+        0.51
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9143018380108804,
+      "lockedIoU": 0.9143018380108804,
+      "retained": 1,
+      "finalIoU": 0.9143018380108804,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/dog.jpg",
+      "scene": "金毛犬",
+      "tap": [
+        0.57,
+        0.51
+      ],
+      "mode": "层次构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9143018380108804,
+      "lockedIoU": 0.9143018380108804,
+      "retained": 1,
+      "finalIoU": 0.9143018380108804,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-1.jpg",
+      "scene": "湖边行人",
+      "tap": [
+        0.25,
+        0.56
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9703962841809695,
+      "lockedIoU": 0.9703601030831083,
+      "retained": 1,
+      "finalIoU": 0.9703962841809695,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-1.jpg",
+      "scene": "湖边行人",
+      "tap": [
+        0.25,
+        0.56
+      ],
+      "mode": "层次构图",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.07,
+        0.07,
+        0.9299999999999999,
+        0.9299999999999999
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9703962841809695,
+      "lockedIoU": 0.9703601030831083,
+      "retained": 1,
+      "finalIoU": 0.9407064452278353,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-1.jpg",
+      "scene": "湖边行人",
+      "tap": [
+        0.25,
+        0.56
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0,
+        0.14,
+        0.86,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9703962841809695,
+      "lockedIoU": 0.9703601030831083,
+      "retained": 1,
+      "finalIoU": 0.9761592555331996,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-1.jpg",
+      "scene": "湖边行人",
+      "tap": [
+        0.25,
+        0.56
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.005104488531748469,
+        0.17246832892898745,
+        0.7351044885317485,
+        0.9024683289289874
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9703962841809695,
+      "lockedIoU": 0.9703601030831083,
+      "retained": 1,
+      "finalIoU": 0.9566438516457608,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/close.jpg",
+      "scene": "手持相机",
+      "tap": [
+        0.52,
+        0.49
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.08914550781250002,
+        0.020009765625000064,
+        0.9491455078125,
+        0.8800097656250001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7393540311496858,
+      "lockedIoU": 0.7393540311496858,
+      "retained": 1,
+      "finalIoU": 0.7393540311496856,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/close.jpg",
+      "scene": "手持相机",
+      "tap": [
+        0.52,
+        0.49
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7393540311496858,
+      "lockedIoU": 0.7393540311496858,
+      "retained": 1,
+      "finalIoU": 0.7393540311496858,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/close.jpg",
+      "scene": "手持相机",
+      "tap": [
+        0.52,
+        0.49
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.1991455078125,
+        0.13000976562500005,
+        0.8391455078125001,
+        0.770009765625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7393540311496858,
+      "lockedIoU": 0.7393540311496858,
+      "retained": 1,
+      "finalIoU": 0.7393540311496858,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/close.jpg",
+      "scene": "手持相机",
+      "tap": [
+        0.52,
+        0.49
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7393540311496858,
+      "lockedIoU": 0.7393540311496858,
+      "retained": 1,
+      "finalIoU": 0.7393540311496858,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/plant.jpg",
+      "scene": "绿植",
+      "tap": [
+        0.54,
+        0.47
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6167089842791589,
+      "lockedIoU": 0.6167089842791589,
+      "retained": 1,
+      "finalIoU": 0.6167089842791589,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/plant.jpg",
+      "scene": "绿植",
+      "tap": [
+        0.54,
+        0.47
+      ],
+      "mode": "层次构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6167089842791589,
+      "lockedIoU": 0.6167089842791589,
+      "retained": 1,
+      "finalIoU": 0.6167089842791589,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/window.jpg",
+      "scene": "窗台中间花盆",
+      "tap": [
+        0.44,
+        0.46
+      ],
+      "mode": "中心构图",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.135,
+        0,
+        0.865,
+        0.73
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.817826354787674,
+      "lockedIoU": 0.817826354787674,
+      "retained": 1,
+      "finalIoU": 0.8178263547876738,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/window.jpg",
+      "scene": "窗台中间花盆",
+      "tap": [
+        0.44,
+        0.46
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.0654296875,
+        0,
+        0.9254296875,
+        0.86
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.817826354787674,
+      "lockedIoU": 0.817826354787674,
+      "retained": 1,
+      "finalIoU": 0.8178263547876736,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/window.jpg",
+      "scene": "窗台中间花盆",
+      "tap": [
+        0.44,
+        0.46
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.817826354787674,
+      "lockedIoU": 0.817826354787674,
+      "retained": 1,
+      "finalIoU": 0.817826354787674,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "停车场红车",
+      "tap": [
+        0.24,
+        0.83
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0.14,
+        0.86,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8446404870095997,
+      "lockedIoU": 0.8661397754013265,
+      "retained": 1,
+      "finalIoU": 0.7775576248367816,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "停车场红车",
+      "tap": [
+        0.24,
+        0.83
+      ],
+      "mode": "对角呼应",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.135,
+        0.27,
+        0.865,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8446404870095997,
+      "lockedIoU": 0.8661397754013265,
+      "retained": 1,
+      "finalIoU": 0.793959976027018,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "停车场红车",
+      "tap": [
+        0.24,
+        0.83
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0,
+        0.27,
+        0.73,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8446404870095997,
+      "lockedIoU": 0.8661397754013265,
+      "retained": 1,
+      "finalIoU": 0.7939599760270205,
+      "centerError": 0.01000000000000004,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "停车场红车",
+      "tap": [
+        0.24,
+        0.83
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8446404870095997,
+      "lockedIoU": 0.8661397754013265,
+      "retained": 1,
+      "finalIoU": 0.8661397754013265,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "同图灰车",
+      "tap": [
+        0.5,
+        0.8
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.2615494791666667,
+        0.27,
+        0.9915494791666667,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8702545542477611,
+      "lockedIoU": 0.8762157162385995,
+      "retained": 1,
+      "finalIoU": 0.8140598089083831,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "同图灰车",
+      "tap": [
+        0.5,
+        0.8
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.1398828125,
+        0.27,
+        0.8698828125,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8702545542477611,
+      "lockedIoU": 0.8762157162385995,
+      "retained": 1,
+      "finalIoU": 0.814059808908384,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "同图灰车",
+      "tap": [
+        0.5,
+        0.8
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.1848828125,
+        0.36,
+        0.8248828125000001,
+        1
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8702545542477611,
+      "lockedIoU": 0.8762157162385995,
+      "retained": 1,
+      "finalIoU": 0.8845013192045345,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/parking.jpg",
+      "scene": "同图灰车",
+      "tap": [
+        0.5,
+        0.8
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8702545542477611,
+      "lockedIoU": 0.8762157162385995,
+      "retained": 1,
+      "finalIoU": 0.8762157162385995,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/tabby.jpg",
+      "scene": "台阶虎斑猫",
+      "tap": [
+        0.69,
+        0.42
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9396029795142761,
+      "lockedIoU": 0.9396029795142761,
+      "retained": 1,
+      "finalIoU": 0.9396029795142761,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/tabby.jpg",
+      "scene": "台阶虎斑猫",
+      "tap": [
+        0.69,
+        0.42
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9396029795142761,
+      "lockedIoU": 0.9396029795142761,
+      "retained": 1,
+      "finalIoU": 0.9396029795142761,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-6.jpg",
+      "scene": "野餐双人中点右侧人物",
+      "tap": [
+        0.666,
+        0.348
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9264660645152791,
+      "lockedIoU": 0.9278044642273872,
+      "retained": 1,
+      "finalIoU": 0.7711752595678212,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "工位纸杯",
+      "tap": [
+        0.817,
+        0.64
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.4954166666666668,
+        0.3400000000000001,
+        0.9954166666666668,
+        0.8400000000000001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.550468981704709,
+      "lockedIoU": 0.5504689817047095,
+      "retained": 1,
+      "finalIoU": 0.536929375762785,
+      "centerError": 0.009999999999999787,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "工位纸杯",
+      "tap": [
+        0.817,
+        0.64
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.36,
+        0.2700000000000001,
+        1,
+        0.9100000000000001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.550468981704709,
+      "lockedIoU": 0.5504689817047095,
+      "retained": 1,
+      "finalIoU": 0.5331805584459914,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "工位纸杯",
+      "tap": [
+        0.817,
+        0.64
+      ],
+      "mode": "对角呼应",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.27,
+        0.135,
+        1,
+        0.865
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.550468981704709,
+      "lockedIoU": 0.5504689817047095,
+      "retained": 1,
+      "finalIoU": 0.5307802464862831,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "工位纸杯",
+      "tap": [
+        0.817,
+        0.64
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.550468981704709,
+      "lockedIoU": 0.5504689817047095,
+      "retained": 1,
+      "finalIoU": 0.5504689817047095,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "同图耳机",
+      "tap": [
+        0.452,
+        0.622
+      ],
+      "mode": "黄金分割",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.03218800781250003,
+        0.25626515625,
+        0.6721880078125,
+        0.89626515625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7203911987861441,
+      "lockedIoU": 0.7203911987861441,
+      "retained": 1,
+      "finalIoU": 0.7317847137156186,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "同图耳机",
+      "tap": [
+        0.452,
+        0.622
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.0010413411458333743,
+        0.33178515625,
+        0.6410413411458333,
+        0.97178515625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7203911987861441,
+      "lockedIoU": 0.7203911987861441,
+      "retained": 1,
+      "finalIoU": 0.7317847137156186,
+      "centerError": 0.010000000000000026,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "同图耳机",
+      "tap": [
+        0.452,
+        0.622
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.2610413411458333,
+        0.40178515625,
+        0.7610413411458333,
+        0.90178515625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7203911987861441,
+      "lockedIoU": 0.7203911987861441,
+      "retained": 1,
+      "finalIoU": 0.7115937943590551,
+      "centerError": 0.010000000000000009,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "同图耳机",
+      "tap": [
+        0.452,
+        0.622
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.1077080078125,
+        0.33178515625,
+        0.7477080078125,
+        0.97178515625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7203911987861441,
+      "lockedIoU": 0.7203911987861441,
+      "retained": 1,
+      "finalIoU": 0.7317847137156184,
+      "centerError": 0.010000000000000026,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "同图耳机",
+      "tap": [
+        0.452,
+        0.622
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.0008280078124999757,
+        0.22490515624999996,
+        0.6408280078124999,
+        0.86490515625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7203911987861441,
+      "lockedIoU": 0.7203911987861441,
+      "retained": 1,
+      "finalIoU": 0.7317847137156182,
+      "centerError": 0.010000000000000026,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "同图耳机",
+      "tap": [
+        0.452,
+        0.622
+      ],
+      "mode": "层次构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.18,
+        0.18,
+        0.8200000000000001,
+        0.8200000000000001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7203911987861441,
+      "lockedIoU": 0.7203911987861441,
+      "retained": 1,
+      "finalIoU": 0.7091466212175378,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/desk.jpg",
+      "scene": "同图耳机",
+      "tap": [
+        0.452,
+        0.622
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.7203911987861441,
+      "lockedIoU": 0.7203911987861441,
+      "retained": 1,
+      "finalIoU": 0.7203911987861441,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/gull.jpg",
+      "scene": "天际飞鸥",
+      "tap": [
+        0.375,
+        0.641
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0.14,
+        0.86,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9382733647127329,
+      "lockedIoU": 0.9382733647127329,
+      "retained": 1,
+      "finalIoU": 0.9140022421263541,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/gull.jpg",
+      "scene": "天际飞鸥",
+      "tap": [
+        0.375,
+        0.641
+      ],
+      "mode": "留白构图",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.135,
+        0.27,
+        0.865,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9382733647127329,
+      "lockedIoU": 0.9382733647127329,
+      "retained": 1,
+      "finalIoU": 0.9191161677246071,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/gull.jpg",
+      "scene": "天际飞鸥",
+      "tap": [
+        0.375,
+        0.641
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.16752604166666668,
+        0.357734375,
+        0.8075260416666667,
+        0.9977343750000001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9382733647127329,
+      "lockedIoU": 0.9382733647127329,
+      "retained": 1,
+      "finalIoU": 0.9226726157069511,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/gull.jpg",
+      "scene": "天际飞鸥",
+      "tap": [
+        0.375,
+        0.641
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.06085937499999999,
+        0.357734375,
+        0.7008593750000001,
+        0.9977343750000001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9382733647127329,
+      "lockedIoU": 0.9382733647127329,
+      "retained": 1,
+      "finalIoU": 0.9226726157069511,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/gull.jpg",
+      "scene": "天际飞鸥",
+      "tap": [
+        0.375,
+        0.641
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0.14,
+        0.9299999999999999,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9382733647127329,
+      "lockedIoU": 0.9382733647127329,
+      "retained": 1,
+      "finalIoU": 0.9140022421263541,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/gull.jpg",
+      "scene": "天际飞鸥",
+      "tap": [
+        0.375,
+        0.641
+      ],
+      "mode": "黄金分割",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0.14,
+        0.9299999999999999,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9382733647127329,
+      "lockedIoU": 0.9382733647127329,
+      "retained": 1,
+      "finalIoU": 0.9140022421263541,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/gull.jpg",
+      "scene": "天际飞鸥",
+      "tap": [
+        0.375,
+        0.641
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9382733647127329,
+      "lockedIoU": 0.9382733647127329,
+      "retained": 1,
+      "finalIoU": 0.9382733647127329,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/tree.jpg",
+      "scene": "雪坡孤杉",
+      "tap": [
+        0.632,
+        0.397
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.14,
+        0,
+        1,
+        0.86
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9239099587604503,
+      "lockedIoU": 0.9239099587604503,
+      "retained": 1,
+      "finalIoU": 0.9047693673760253,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/tree.jpg",
+      "scene": "雪坡孤杉",
+      "tap": [
+        0.632,
+        0.397
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9239099587604503,
+      "lockedIoU": 0.9239099587604503,
+      "retained": 1,
+      "finalIoU": 0.9239099587604503,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/tree.jpg",
+      "scene": "雪坡孤杉",
+      "tap": [
+        0.632,
+        0.397
+      ],
+      "mode": "黄金分割",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.07,
+        0.07,
+        0.9299999999999999,
+        0.9299999999999999
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9239099587604503,
+      "lockedIoU": 0.9239099587604503,
+      "retained": 1,
+      "finalIoU": 0.9239099587604505,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/tree.jpg",
+      "scene": "雪坡孤杉",
+      "tap": [
+        0.632,
+        0.397
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.254140625,
+        0.02757812500000001,
+        0.984140625,
+        0.757578125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9239099587604503,
+      "lockedIoU": 0.9239099587604503,
+      "retained": 1,
+      "finalIoU": 0.9105689168444366,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/tree.jpg",
+      "scene": "雪坡孤杉",
+      "tap": [
+        0.632,
+        0.397
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0.07,
+        0.9299999999999999,
+        0.9299999999999999
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9239099587604503,
+      "lockedIoU": 0.9239099587604503,
+      "retained": 1,
+      "finalIoU": 0.9239099587604505,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/tree.jpg",
+      "scene": "雪坡孤杉",
+      "tap": [
+        0.632,
+        0.397
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9239099587604503,
+      "lockedIoU": 0.9239099587604503,
+      "retained": 1,
+      "finalIoU": 0.9239099587604503,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/tree.jpg",
+      "scene": "雪坡孤杉",
+      "tap": [
+        0.632,
+        0.397
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0.07,
+        0.9299999999999999,
+        0.9299999999999999
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9239099587604503,
+      "lockedIoU": 0.9239099587604503,
+      "retained": 1,
+      "finalIoU": 0.9239099587604505,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.13504947916666676,
+        0.18057812500000003,
+        0.6350494791666668,
+        0.680578125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284862,
+      "centerError": 0.010000000000000009,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "三分法",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.22529281250000008,
+        0.18748812500000003,
+        0.9552928125000001,
+        0.917488125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284864,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.3017161458333334,
+        0.18057812500000003,
+        0.8017161458333334,
+        0.680578125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284862,
+      "centerError": 0.010000000000000009,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.10338281250000009,
+        0.06557812500000004,
+        0.8333828125,
+        0.795578125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284863,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "黄金分割",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.0728628125000001,
+        0.03505812500000005,
+        0.7128628125,
+        0.6750581250000001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284865,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.10338281250000009,
+        0.06557812500000004,
+        0.8333828125,
+        0.795578125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284863,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "层次构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.10338281250000009,
+        0.06557812500000004,
+        0.8333828125,
+        0.795578125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284863,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/winter.jpg",
+      "scene": "田野孤树",
+      "tap": [
+        0.461,
+        0.443
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.6351082413284862,
+      "lockedIoU": 0.6351082413284862,
+      "retained": 1,
+      "finalIoU": 0.6351082413284862,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sail.jpg",
+      "scene": "静水泊船",
+      "tap": [
+        0.721,
+        0.732
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.37682682291666664,
+        0.480125,
+        0.8768268229166667,
+        0.980125
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.8923091088911919,
+      "lockedIoU": 0.8935801387754119,
+      "retained": null,
+      "finalIoU": null,
+      "centerError": null,
+      "directions": [],
+      "status": "指定参考框不满足主体或镜头约束"
+    },
+    {
+      "file": "TapModes/sail.jpg",
+      "scene": "静水泊船",
+      "tap": [
+        0.721,
+        0.732
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.46016015624999995,
+        0.480125,
+        0.96016015625,
+        0.980125
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.8923091088911919,
+      "lockedIoU": 0.8935801387754119,
+      "retained": null,
+      "finalIoU": null,
+      "centerError": null,
+      "directions": [],
+      "status": "指定参考框不满足主体或镜头约束"
+    },
+    {
+      "file": "TapModes/sail.jpg",
+      "scene": "静水泊船",
+      "tap": [
+        0.721,
+        0.732
+      ],
+      "mode": "黄金分割",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.31464015624999997,
+        0.33460500000000004,
+        0.95464015625,
+        0.974605
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8923091088911919,
+      "lockedIoU": 0.8935801387754119,
+      "retained": 1,
+      "finalIoU": 0.8733658380686318,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sail.jpg",
+      "scene": "静水泊船",
+      "tap": [
+        0.721,
+        0.732
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.22325015624999994,
+        0.24321500000000001,
+        0.95325015625,
+        0.9732149999999999
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8923091088911919,
+      "lockedIoU": 0.8935801387754119,
+      "retained": 1,
+      "finalIoU": 0.8705577631434067,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sail.jpg",
+      "scene": "静水泊船",
+      "tap": [
+        0.721,
+        0.732
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.22325015624999994,
+        0.24321500000000001,
+        0.95325015625,
+        0.9732149999999999
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8923091088911919,
+      "lockedIoU": 0.8935801387754119,
+      "retained": 1,
+      "finalIoU": 0.8705577631434067,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sail.jpg",
+      "scene": "静水泊船",
+      "tap": [
+        0.721,
+        0.732
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8923091088911919,
+      "lockedIoU": 0.8935801387754119,
+      "retained": 1,
+      "finalIoU": 0.8935801387754119,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sunset.jpg",
+      "scene": "日落下的帆船",
+      "tap": [
+        0.666,
+        0.611
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.41931304931640634,
+        0.31970367431640634,
+        0.9193130493164063,
+        0.8197036743164063
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8808617285614088,
+      "lockedIoU": 0.9016580776580114,
+      "retained": 1,
+      "finalIoU": 0.9016580776580114,
+      "centerError": 0.009999999999999787,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sunset.jpg",
+      "scene": "日落下的帆船",
+      "tap": [
+        0.666,
+        0.611
+      ],
+      "mode": "三分法",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.18240304931640633,
+        0.08279367431640633,
+        0.9124030493164064,
+        0.8127936743164064
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8808617285614088,
+      "lockedIoU": 0.9016580776580114,
+      "retained": 1,
+      "finalIoU": 0.9002540584099451,
+      "centerError": 0.010000000000000116,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sunset.jpg",
+      "scene": "日落下的帆船",
+      "tap": [
+        0.666,
+        0.611
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.1826463826497397,
+        0.20470367431640635,
+        0.9126463826497397,
+        0.9347036743164063
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8808617285614088,
+      "lockedIoU": 0.9016580776580114,
+      "retained": 1,
+      "finalIoU": 0.9002540584099459,
+      "centerError": 0.010000000000000116,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sunset.jpg",
+      "scene": "日落下的帆船",
+      "tap": [
+        0.666,
+        0.611
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.34931304931640633,
+        0.24970367431640633,
+        0.9893130493164064,
+        0.8897036743164064
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8808617285614088,
+      "lockedIoU": 0.9016580776580114,
+      "retained": 1,
+      "finalIoU": 0.9016580776580114,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sunset.jpg",
+      "scene": "日落下的帆船",
+      "tap": [
+        0.666,
+        0.611
+      ],
+      "mode": "黄金分割",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.27379304931640636,
+        0.17418367431640636,
+        0.9137930493164064,
+        0.8141836743164064
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8808617285614088,
+      "lockedIoU": 0.9016580776580114,
+      "retained": 1,
+      "finalIoU": 0.9016580776580114,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sunset.jpg",
+      "scene": "日落下的帆船",
+      "tap": [
+        0.666,
+        0.611
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.18240304931640633,
+        0.08279367431640633,
+        0.9124030493164064,
+        0.8127936743164064
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8808617285614088,
+      "lockedIoU": 0.9016580776580114,
+      "retained": 1,
+      "finalIoU": 0.9002540584099451,
+      "centerError": 0.010000000000000116,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/sunset.jpg",
+      "scene": "日落下的帆船",
+      "tap": [
+        0.666,
+        0.611
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8808617285614088,
+      "lockedIoU": 0.9016580776580114,
+      "retained": 1,
+      "finalIoU": 0.9016580776580116,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.27,
+        0.27,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.564599795330487,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.36,
+        0.36,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.567573281113902,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.5,
+        0.46016406249999997,
+        1,
+        0.9601640625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.572221234685115,
+      "centerError": 0.009999999999999787,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.35827624999999996,
+        0.28328406249999993,
+        0.99827625,
+        0.9232840625
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.567573281113902,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.27,
+        0.135,
+        1,
+        0.865
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.564599795330487,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "极简构图",
+      "source": "指定参考框",
+      "rank": 0,
+      "window": [
+        0.11,
+        0.11,
+        0.97,
+        0.97
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.560324621103094,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "引导线",
+      "source": "指定参考框",
+      "rank": 0,
+      "window": [
+        0.11,
+        0.1,
+        0.97,
+        0.96
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.560324621103094,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/pier.jpg",
+      "scene": "栈桥尽头的灯塔",
+      "tap": [
+        0.775,
+        0.717
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.5890484807261509,
+      "lockedIoU": 0.5890484807261509,
+      "retained": 1,
+      "finalIoU": 0.5890484807261509,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.244830322265625,
+        0.36856689453125,
+        0.744830322265625,
+        0.86856689453125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.9179779074408789,
+      "centerError": 0.009999999999999898,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.1614969889322917,
+        0.36856689453125,
+        0.6614969889322917,
+        0.86856689453125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.9179779074408789,
+      "centerError": 0.010000000000000009,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "中心构图",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.174830322265625,
+        0.29856689453125,
+        0.814830322265625,
+        0.93856689453125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.8708165498957314,
+      "centerError": 0.010000000000000026,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.281710322265625,
+        0.19168689453124999,
+        0.921710322265625,
+        0.83168689453125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.917977907440879,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "黄金分割",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.25035032226562504,
+        0.22304689453125004,
+        0.890350322265625,
+        0.86304689453125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.917977907440879,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.281710322265625,
+        0.19168689453124999,
+        0.921710322265625,
+        0.83168689453125
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.917977907440879,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "极简构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0.07,
+        0.9299999999999999,
+        0.9299999999999999
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.9179779074408785,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/balloon.jpg",
+      "scene": "蓝天热气球",
+      "tap": [
+        0.487,
+        0.578
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9247750946969696,
+      "lockedIoU": 0.9179779074408789,
+      "retained": 1,
+      "finalIoU": 0.9179779074408789,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/hiker.jpg",
+      "scene": "火山口小人",
+      "tap": [
+        0.552,
+        0.792
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.3434518229166667,
+        0.36,
+        0.9834518229166667,
+        1
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.5676556574937716,
+      "lockedIoU": 0.5586676871374986,
+      "retained": 1,
+      "finalIoU": 0.5665295310608581,
+      "centerError": 0.010000000000000113,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/hiker.jpg",
+      "scene": "火山口小人",
+      "tap": [
+        0.552,
+        0.792
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0,
+        0.14,
+        0.86,
+        1
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.5676556574937716,
+      "lockedIoU": 0.5586676871374986,
+      "retained": 1,
+      "finalIoU": 0.5090108176156085,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/hiker.jpg",
+      "scene": "火山口小人",
+      "tap": [
+        0.552,
+        0.792
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.3901184895833334,
+        0.5,
+        0.8901184895833334,
+        1
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.5676556574937716,
+      "lockedIoU": 0.5586676871374986,
+      "retained": 1,
+      "finalIoU": 0.4961859660360671,
+      "centerError": 0.009999999999999787,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪但不匹配"
+    },
+    {
+      "file": "TapModes/hiker.jpg",
+      "scene": "火山口小人",
+      "tap": [
+        0.552,
+        0.792
+      ],
+      "mode": "人小景大",
+      "source": "指定参考框",
+      "rank": 0,
+      "window": [
+        0.1,
+        0.12,
+        0.96,
+        0.98
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.5676556574937716,
+      "lockedIoU": 0.5586676871374986,
+      "retained": 1,
+      "finalIoU": 0.5248416147855913,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/hiker.jpg",
+      "scene": "火山口小人",
+      "tap": [
+        0.552,
+        0.792
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.5676556574937716,
+      "lockedIoU": 0.5586676871374986,
+      "retained": 1,
+      "finalIoU": 0.5586676871374986,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "三分法",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.15179557641347252,
+        0.06997971601885578,
+        0.7917955764134725,
+        0.7099797160188558
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.9457591075622419,
+      "centerError": 0.044999999999999984,
+      "directions": [
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "引导线",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.177131707072258,
+        0.07511724334665681,
+        0.907131707072258,
+        0.8051172433466568
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.9635892578795725,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "三分法",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.09179557641347252,
+        0,
+        0.8217955764134726,
+        0.73
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.956935646219745,
+      "centerError": 0.009999999999999887,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.177131707072258,
+        0.07511724334665681,
+        0.907131707072258,
+        0.8051172433466568
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.9635892578795725,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "黄金分割",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.09179557641347252,
+        0,
+        0.8217955764134726,
+        0.73
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.9570127571317402,
+      "centerError": 0.044999999999999915,
+      "directions": [
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.329011707072258,
+        0.013237243346656768,
+        0.969011707072258,
+        0.6532372433466568
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.961012793530575,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "层次构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.9416881463735519,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "主体取景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.177131707072258,
+        0.07511724334665681,
+        0.907131707072258,
+        0.8051172433466568
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.9635892578795725,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "TapModes/dune.jpg",
+      "scene": "沙丘徒步者",
+      "tap": [
+        0.576,
+        0.405
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9416881463735519,
+      "lockedIoU": 0.9358766686570434,
+      "retained": 1,
+      "finalIoU": 0.9416881463735519,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.0029701145499727577,
+        0.28810561148868497,
+        0.5029701145499728,
+        0.788105611488685
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8463286930753262,
+      "centerError": 0.010000000000000009,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "留白构图",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0,
+        0.135,
+        0.73,
+        0.865
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8528459543760286,
+      "centerError": 0.01000000000000004,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "留白构图",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0,
+        0.18,
+        0.64,
+        0.8200000000000001
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8262452742005528,
+      "centerError": 0.010000000000000026,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "层次构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0,
+        0.9299999999999999,
+        0.86
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8469457137077413,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "人小景大",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8625256287320817,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "人小景大",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0.07,
+        0.9299999999999999,
+        0.9299999999999999
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8892100226635693,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "对角呼应",
+      "source": "指定参考框",
+      "rank": 0,
+      "window": [
+        0,
+        0.04,
+        0.86,
+        0.9
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8623609650619484,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-10.jpg",
+      "scene": "天空岛远处徒步者",
+      "tap": [
+        0.169,
+        0.53
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8625256287320817,
+      "lockedIoU": 0.8680856167877178,
+      "retained": 1,
+      "finalIoU": 0.8625256287320817,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-0.jpg",
+      "scene": "湖畔背影",
+      "tap": [
+        0.545,
+        0.701
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0.14,
+        0.86,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9418665781752197,
+      "lockedIoU": 0.9401509845558145,
+      "retained": 1,
+      "finalIoU": 0.9125448920743859,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-0.jpg",
+      "scene": "湖畔背影",
+      "tap": [
+        0.545,
+        0.701
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9418665781752197,
+      "lockedIoU": 0.9401509845558145,
+      "retained": 1,
+      "finalIoU": 0.9418665781752197,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-0.jpg",
+      "scene": "湖畔背影",
+      "tap": [
+        0.545,
+        0.701
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.14,
+        0.14,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9418665781752197,
+      "lockedIoU": 0.9401509845558145,
+      "retained": 1,
+      "finalIoU": 0.9118476599428372,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-0.jpg",
+      "scene": "湖畔背影",
+      "tap": [
+        0.545,
+        0.701
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.1271860726674398,
+        0.27,
+        0.8571860726674398,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9418665781752197,
+      "lockedIoU": 0.9401509845558145,
+      "retained": 1,
+      "finalIoU": 0.9241729295040269,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/0-0.jpg",
+      "scene": "湖畔背影",
+      "tap": [
+        0.545,
+        0.701
+      ],
+      "mode": "三分法",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.040519406000773195,
+        0.14,
+        0.9005194060007732,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.9418665781752197,
+      "lockedIoU": 0.9401509845558145,
+      "retained": 1,
+      "finalIoU": 0.9313140088622165,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/7-1.jpg",
+      "scene": "稻田栈道尽头草亭",
+      "tap": [
+        0.762,
+        0.575
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.5,
+        0.31378906249999994,
+        1,
+        0.8137890624999999
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.7016568818572416,
+      "lockedIoU": 0.7237532324858339,
+      "retained": 1,
+      "finalIoU": 0.7868619910895474,
+      "centerError": 0.009999999999999787,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/7-1.jpg",
+      "scene": "稻田栈道尽头草亭",
+      "tap": [
+        0.762,
+        0.575
+      ],
+      "mode": "三分法",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.3357059374999999,
+        0.1369090624999999,
+        0.9757059374999999,
+        0.7769090624999999
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.7016568818572416,
+      "lockedIoU": 0.7237532324858339,
+      "retained": 1,
+      "finalIoU": 0.7868619910895488,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/7-1.jpg",
+      "scene": "稻田栈道尽头草亭",
+      "tap": [
+        0.762,
+        0.575
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0.27,
+        0.19878906249999995,
+        1,
+        0.9287890624999999
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.7016568818572416,
+      "lockedIoU": 0.7237532324858339,
+      "retained": 1,
+      "finalIoU": 0.7237532324858345,
+      "centerError": 0.009999999999999964,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/7-1.jpg",
+      "scene": "稻田栈道尽头草亭",
+      "tap": [
+        0.762,
+        0.575
+      ],
+      "mode": "黄金分割",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.36,
+        0.18,
+        1,
+        0.8200000000000001
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.7016568818572416,
+      "lockedIoU": 0.7237532324858339,
+      "retained": 1,
+      "finalIoU": 0.786861991089548,
+      "centerError": 0.00999999999999994,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/7-1.jpg",
+      "scene": "稻田栈道尽头草亭",
+      "tap": [
+        0.762,
+        0.575
+      ],
+      "mode": "留白构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.18,
+        0,
+        0.8200000000000001,
+        0.64
+      ],
+      "before": false,
+      "after": false,
+      "initialIoU": 0.7016568818572416,
+      "lockedIoU": 0.7237532324858339,
+      "retained": null,
+      "finalIoU": null,
+      "centerError": null,
+      "directions": [],
+      "status": "指定参考框不满足主体或镜头约束"
+    },
+    {
+      "file": "Commons/7-1.jpg",
+      "scene": "稻田栈道尽头草亭",
+      "tap": [
+        0.762,
+        0.575
+      ],
+      "mode": "引导线",
+      "source": "指定参考框",
+      "rank": 0,
+      "window": [
+        0.1,
+        0.1,
+        0.96,
+        0.96
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.7016568818572416,
+      "lockedIoU": 0.7237532324858339,
+      "retained": 1,
+      "finalIoU": 0.7237532324858349,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Commons/7-1.jpg",
+      "scene": "稻田栈道尽头草亭",
+      "tap": [
+        0.762,
+        0.575
+      ],
+      "mode": "原景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.7016568818572416,
+      "lockedIoU": 0.7237532324858339,
+      "retained": 1,
+      "finalIoU": 0.7237532324858339,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/outdoor.jpg",
+      "scene": "森林环境半身像",
+      "tap": [
+        0.469,
+        0.482
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0.14,
+        0.86,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8172902446499895,
+      "lockedIoU": 0.8422344757846345,
+      "retained": 1,
+      "finalIoU": 0.8805764119709211,
+      "centerError": 0.04500000000000001,
+      "directions": [
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/outdoor.jpg",
+      "scene": "森林环境半身像",
+      "tap": [
+        0.469,
+        0.482
+      ],
+      "mode": "三分法",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0.14,
+        0.14,
+        1,
+        1
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8172902446499895,
+      "lockedIoU": 0.8422344757846345,
+      "retained": 1,
+      "finalIoU": 0.8714342520406028,
+      "centerError": 0.01000000000000019,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/outdoor.jpg",
+      "scene": "森林环境半身像",
+      "tap": [
+        0.469,
+        0.482
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8172902446499895,
+      "lockedIoU": 0.8422344757846345,
+      "retained": 1,
+      "finalIoU": 0.8172902446499895,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/outdoor.jpg",
+      "scene": "森林环境半身像",
+      "tap": [
+        0.469,
+        0.482
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.07,
+        0.14,
+        0.9299999999999999,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8172902446499895,
+      "lockedIoU": 0.8422344757846345,
+      "retained": 1,
+      "finalIoU": 0.8659573797036121,
+      "centerError": 0.04499999999999995,
+      "directions": [
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/portrait.jpg",
+      "scene": "古典黑白人像",
+      "tap": [
+        0.57,
+        0.41
+      ],
+      "mode": "主体取景",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0.1032386190241033,
+        0.014078959524631507,
+        0.9632386190241033,
+        0.8740789595246314
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8551918674983808,
+      "lockedIoU": 0.885591585538839,
+      "retained": 1,
+      "finalIoU": 0.861028593878847,
+      "centerError": 0.010000000000000061,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/portrait.jpg",
+      "scene": "古典黑白人像",
+      "tap": [
+        0.57,
+        0.41
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8551918674983808,
+      "lockedIoU": 0.885591585538839,
+      "retained": 1,
+      "finalIoU": 0.8551918674983808,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Special/portrait.jpg",
+      "scene": "古典黑白人像",
+      "tap": [
+        0.57,
+        0.41
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8551918674983808,
+      "lockedIoU": 0.885591585538839,
+      "retained": 1,
+      "finalIoU": 0.8551918674983808,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/beach.jpg",
+      "scene": "海滩志愿者中点中间一人",
+      "tap": [
+        0.43,
+        0.273
+      ],
+      "mode": "引导线",
+      "source": "推荐",
+      "rank": 1,
+      "window": [
+        0,
+        0.07,
+        0.86,
+        0.9299999999999999
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8448796184246046,
+      "lockedIoU": 0.8433212597597809,
+      "retained": 1,
+      "finalIoU": 0.8609033458671479,
+      "centerError": 0.009999999999999997,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/beach.jpg",
+      "scene": "海滩志愿者中点中间一人",
+      "tap": [
+        0.43,
+        0.273
+      ],
+      "mode": "原景",
+      "source": "推荐",
+      "rank": 2,
+      "window": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8448796184246046,
+      "lockedIoU": 0.8433212597597809,
+      "retained": 1,
+      "finalIoU": 0.8448796184246046,
+      "centerError": 0,
+      "directions": [],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/beach.jpg",
+      "scene": "海滩志愿者中点中间一人",
+      "tap": [
+        0.43,
+        0.273
+      ],
+      "mode": "三分法",
+      "source": "推荐",
+      "rank": 3,
+      "window": [
+        0,
+        0.02953839606798847,
+        0.64,
+        0.6695383960679885
+      ],
+      "before": false,
+      "after": true,
+      "initialIoU": 0.8448796184246046,
+      "lockedIoU": 0.8433212597597809,
+      "retained": 1,
+      "finalIoU": 0.835748949528848,
+      "centerError": 0.03499999999999987,
+      "directions": [
+        "down",
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/beach.jpg",
+      "scene": "海滩志愿者中点中间一人",
+      "tap": [
+        0.43,
+        0.273
+      ],
+      "mode": "中心构图",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.1052512769682733,
+        0.06309153640376663,
+        0.7452512769682733,
+        0.7030915364037666
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8448796184246046,
+      "lockedIoU": 0.8433212597597809,
+      "retained": 1,
+      "finalIoU": 0.8454691233972131,
+      "centerError": 0.010000000000000026,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/beach.jpg",
+      "scene": "海滩志愿者中点中间一人",
+      "tap": [
+        0.43,
+        0.273
+      ],
+      "mode": "黄金分割",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0.09673127696827333,
+        0.05457153640376666,
+        0.9567312769682733,
+        0.9145715364037666
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8448796184246046,
+      "lockedIoU": 0.8433212597597809,
+      "retained": 1,
+      "finalIoU": 0.8411904666338588,
+      "centerError": 0.00999999999999993,
+      "directions": [
+        "right",
+        "right"
+      ],
+      "status": "就绪且匹配"
+    },
+    {
+      "file": "Discovery/beach.jpg",
+      "scene": "海滩志愿者中点中间一人",
+      "tap": [
+        0.43,
+        0.273
+      ],
+      "mode": "主体取景",
+      "source": "强选候选",
+      "rank": 0,
+      "window": [
+        0,
+        0.06309153640376663,
+        0.64,
+        0.7030915364037666
+      ],
+      "before": true,
+      "after": true,
+      "initialIoU": 0.8448796184246046,
+      "lockedIoU": 0.8433212597597809,
+      "retained": 1,
+      "finalIoU": 0.823658660915701,
+      "centerError": 0.010000000000000026,
+      "directions": [
+        "left",
+        "left"
+      ],
+      "status": "就绪且匹配"
+    }
+  ]
+}

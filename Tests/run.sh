@@ -2,12 +2,12 @@
 set -euo pipefail
 if [[ -n "${AIM_MEDIA:-}" && "$AIM_MEDIA" != /* ]]; then AIM_MEDIA="$PWD/$AIM_MEDIA"; fi
 cd "$(dirname "$0")/.."
-if [[ "${1:-}" == "--subject" || "${1:-}" == "--tap" || "${1:-}" == "--tap-shot" ]]; then
+if [[ "${1:-}" == "--subject" || "${1:-}" == "--tap" || "${1:-}" == "--tap-shot" || "${1:-}" == "--tap-modes" || "${1:-}" == "--tap-ai-prepare" || "${1:-}" == "--tap-ai-evaluate" || "${1:-}" == --discover-ai-* ]]; then
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   sources=(Tests/Subject/main.swift)
   if [[ "$1" != "--subject" ]]; then sources=(Tests/Subject/Tap/*.swift); fi
-  swiftc -module-cache-path "$tmp/cache" Aim/Guide.swift Aim/Photography.swift "${sources[@]}" -o "$tmp/subject"
+  swiftc -module-cache-path "$tmp/cache" Aim/Guide.swift Aim/Photography.swift Aim/Composition.swift "${sources[@]}" -o "$tmp/subject"
   "$tmp/subject" "$@"
   exit 0
 fi
@@ -20,7 +20,7 @@ if [[ "${1:-}" == "--closed-loop" || "${1:-}" == "" ]]; then
   "$run/closed-loop" "$run"
   if [[ "${1:-}" == "--closed-loop" ]]; then exit 0; fi
 fi
-swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/Photography.swift Tests/main.swift -o "$run/logic"
+swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/Photography.swift Aim/Composition.swift Tests/main.swift -o "$run/logic"
 "$run/logic"
 swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/Photography.swift Aim/Replay.swift Tests/Replay/main.swift -o "$run/replay"
 if [[ -n "${AIM_MEDIA:-}" ]]; then

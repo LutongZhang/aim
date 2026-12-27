@@ -22,6 +22,10 @@ final class ReplayTests:XCTestCase {
         let toggle = app.switches["aiComposition"]
         XCTAssertTrue(toggle.waitForExistence(timeout:10))
         toggle.tap()
+        let setup = app.alerts["AI 设置"]
+        XCTAssertTrue(setup.waitForExistence(timeout:3))
+        XCTAssertTrue(setup.textFields["openAIModel"].exists)
+        setup.buttons["保存并启用"].tap()
         app.buttons["recommend"].tap()
         XCTAssertTrue(app.buttons["本地构图"].waitForExistence(timeout:3))
         record("CompositionChoice")
@@ -32,8 +36,8 @@ final class ReplayTests:XCTestCase {
         XCTAssertFalse(app.buttons["option0"].exists)
         record("SubjectBeforeComposition")
         app.buttons["recommend"].tap()
-        XCTAssertTrue(app.staticTexts["为白框主体构图"].waitForExistence(timeout:3))
-        app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@", "AI 构图")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["选择构图方式"].waitForExistence(timeout:3))
+        app.buttons["AI 构图"].tap()
         XCTAssertTrue(app.buttons["option0"].waitForExistence(timeout:3))
         XCTAssertEqual(toggle.value as? String,"1")
         toggle.tap()
@@ -62,6 +66,33 @@ final class ReplayTests:XCTestCase {
         XCTAssertFalse(app.buttons["option0"].exists)
         XCTAssertFalse(app.images["referenceThumbnail"].exists)
     }
+    func testDiscoveryAndManualIntent() {
+        let app=XCUIApplication()
+        app.launchArguments=["-aimReplay","-aiComposition","YES"]
+        app.launch()
+        app.buttons["recommend"].tap()
+        XCTAssertTrue(app.staticTexts["选择构图方式"].waitForExistence(timeout:5))
+        app.buttons["AI 构图"].tap()
+        XCTAssertTrue(app.buttons["option0"].waitForExistence(timeout:3))
+        XCTAssertFalse(app.buttons["option2"].exists)
+        app.buttons["exit"].tap()
+        app.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.45)).tap()
+        app.buttons["recommend"].tap()
+        app.buttons["AI 主体 + AI 构图"].tap()
+        let pair=app.buttons["option2"]
+        XCTAssertTrue(pair.waitForExistence(timeout:5))
+        XCTAssertTrue(pair.label.contains("拍人物和右侧地标"),pair.label)
+        pair.tap()
+        XCTAssertTrue(app.staticTexts["compositionReason"].label.contains("呼应"))
+        app.buttons["exit"].tap()
+        app.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.45)).tap()
+        app.buttons["recommend"].tap()
+        XCTAssertTrue(app.staticTexts["选择构图方式"].waitForExistence(timeout:3))
+        app.buttons["AI 构图"].tap()
+        XCTAssertTrue(app.buttons["option0"].waitForExistence(timeout:3))
+        XCTAssertFalse(pair.exists)
+        XCTAssertTrue(app.buttons["option0"].label.contains("拍人物"))
+    }
     func testMultiAnchor() {
         let app = start(pair:true)
         app.buttons["option0"].tap()
@@ -71,6 +102,20 @@ final class ReplayTests:XCTestCase {
         app.buttons["step"].tap()
         XCTAssertTrue(status.label.contains("已就绪"),status.label)
         record("PairReady")
+    }
+    func testCancelKeySetupKeepsLocalAvailable() {
+        let app=XCUIApplication()
+        app.launchArguments=["-aimReplay","-aiComposition","NO","-missingAIKey"]
+        app.launch()
+        let toggle=app.switches["aiComposition"]
+        toggle.tap()
+        let setup=app.alerts["AI 设置"]
+        XCTAssertTrue(setup.waitForExistence(timeout:3))
+        XCTAssertFalse(app.buttons["option0"].exists)
+        setup.buttons["取消"].tap()
+        XCTAssertEqual(toggle.value as? String,"0")
+        app.buttons["recommend"].tap()
+        XCTAssertTrue(app.buttons["option0"].waitForExistence(timeout:3))
     }
     func testChangedBackground() {
         let app = start(changed:true)

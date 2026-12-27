@@ -56,6 +56,17 @@ precondition(Scout.zoom(requested:2.5,ultra:false,limit:5,threshold:1,native:[2]
 precondition(Scout.zoom(requested:1.9,ultra:false,limit:5,threshold:1,native:[2]) == 1)
 precondition(Scout.zoom(requested:1.2,ultra:false,limit:1.1,threshold:2,native:[]) == 1.1)
 precondition(Scout.zoom(requested:1,ultra:false,limit:4,threshold:2,native:[2]) == 1)
+// From a manually enlarged main camera, the original view must remain reachable,
+// even above the automatic zoom ceiling. A further 2x crop must not be promised.
+let manualRange = Scout.LensRange(limit:8,threshold:1.6,native:[2])
+let manualMain = Scout(ultra:false,span:0.25,mainSpan:0.75,aspect:0.75,pose:nil,sourceZoom:3)
+let halfFrame = Framing(title:"half",rect:CGRect(x:0.25,y:0.25,width:0.5,height:0.5))
+precondition(manualMain.achievableSide(.full,main:manualRange,wide:manualRange) == 1)
+precondition(!halfFrame.matchesFieldOfView(manualMain.achievableSide(halfFrame,main:manualRange,wide:manualRange)))
+// A zoomed ultra-wide frame can transfer to the main camera at its real FOV.
+let manualWide = Scout(ultra:true,span:1,mainSpan:0.75,aspect:0.75,pose:nil,sourceZoom:1.5)
+precondition(manualWide.achievableSide(.full,main:manualRange,wide:manualRange) == 1)
+precondition(manualWide.achievableSide(halfFrame,main:manualRange,wide:manualRange) == 0.5)
 extension ShotPlan {
     func sample(pose:simd_quatd?,box:CGRect?,isFace:Bool,live:[UInt8] = []) -> Guidance {
         evaluate(pair:frames(pose:pose,box:box,isFace:isFace,placement:nil),
@@ -161,6 +172,17 @@ let testProbe = try! PhoneAI.request(key:"placeholder",mode:"probe",images:[])
 precondition(testProbe.httpMethod=="GET" && testProbe.httpBody==nil && testProbe.url?.absoluteString=="https://api.openai.com/v1/models/"+PhoneAI.model)
 let modelData = try! JSONSerialization.data(withJSONObject:["id":PhoneAI.model])
 precondition(PhoneAI.decode(modelData,status:200,probe:true).1==nil)
+let customID = "custom-vision-2026"
+let customProbe = try! PhoneAI.request(key:"placeholder",mode:"probe",images:[],model:customID)
+precondition(customProbe.url?.lastPathComponent == customID)
+let customData = try! JSONSerialization.data(withJSONObject:["id":customID])
+precondition(PhoneAI.decode(customData,status:200,probe:true,model:customID).1 == nil)
+precondition(PhoneAI.decode(modelData,status:200,probe:true,model:customID).1 != nil)
+for mode in ["compose","composition"] {
+    let request = try! PhoneAI.request(key:"placeholder",mode:mode,images:["AA=="],model:customID)
+    let body = try! JSONSerialization.jsonObject(with:request.httpBody!) as! [String:Any]
+    precondition(body["model"] as? String == customID)
+}
 for mode in ["compose","composition","placement"] {
     let images = mode=="compose" ? ["AA=="]:["AA==","AQ=="]
     let request = try! PhoneAI.request(key:"placeholder",mode:mode,images:images)
@@ -185,6 +207,33 @@ precondition(PhoneAI.decode(nil,status:401).1!.contains("密钥"))
 precondition(PhoneAI.decode(Data(#"{"error":{"code":"insufficient_quota"}}"#.utf8),status:429).1!.contains("额度"))
 precondition(PhoneAI.decode(Data(#"{"status":"completed","output":[{"content":[{"type":"refusal"}]}]}"#.utf8),status:200).1!.contains("拒绝"))
 print("PhoneAI OK")
+
+// Check the actual Responses API input assembled from each camera menu choice.
+// Neither tap state nor an incidental local detection may override that choice.
+do {
+    let scout=Scout(ultra:false,span:0.75,mainSpan:0.75,aspect:0.75,pose:nil)
+    let lens=Scout.LensRange(limit:2,threshold:1.6,native:[2])
+    let car=LocalScene.Feature(kind:.object,box:CGRect(x:0.2,y:0.65,width:0.1,height:0.2),label:"车辆")
+    for tapped in [false,true] {
+        let original=SubjectSeed(feature:car,scout:scout,userSelected:tapped)
+        for mode in [RecommendationMode.local,.currentSubject,.discover] {
+            let seed=mode.seed(original)
+            precondition((seed != nil) == (mode != .discover))
+            let intent=mode.intent(scout:scout,main:lens,wide:lens,subject:car,faces:[],bodies:[],pets:[],marks:[])
+            if mode == .local {precondition(intent==nil);continue}
+            let ctx=intent!.context(angles:nil,portrait:nil)
+            let req=try PhoneAI.request(key:"test-only",mode:"compose",images:["AA=="],context:ctx)
+            let body=try JSONSerialization.jsonObject(with:req.httpBody!) as! [String:Any]
+            let msg=(body["input"] as! [[String:Any]])[0]["content"] as! [[String:Any]]
+            precondition((msg[0]["text"] as! String).contains(ctx))
+            if mode == .currentSubject {precondition(ctx.contains("selection=locked") && intent!.locked?.box==car.box)}
+            else {precondition(ctx.contains("selection=auto") && intent!.locked==nil)}
+        }
+    }
+    precondition(RecommendationMode.currentSubject.intent(scout:scout,main:lens,wide:lens,subject:nil,faces:[],bodies:[],pets:[],marks:[])==nil)
+    precondition(RecommendationMode.discover.intent(scout:scout,main:lens,wide:lens,subject:nil,faces:[],bodies:[],pets:[],marks:[]) != nil)
+    print("Recommendation modes OK: manual, automatic and missing subject; local does not request AI")
+}
 
 
 let primaryFace = CGRect(x:0.4,y:0.1,width:0.2,height:0.2)

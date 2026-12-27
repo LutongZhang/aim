@@ -313,6 +313,8 @@ struct Scout {
     let aspect: CGFloat
     let pose: simd_quatd?
     var luma:[UInt8] = []
+    // Device-relative zoom at the instant the recommendation image was taken.
+    var sourceZoom:CGFloat = 1
 
     static func span(degrees:Float,ultra:Bool) -> CGFloat {
         guard degrees.isFinite, degrees > 1, degrees < 179 else {return ultra ? 1.5 : 0.75}
@@ -328,10 +330,16 @@ struct Scout {
     }
     func achievableSide(_ frame:Framing,main:LensRange,wide:LensRange) -> CGFloat {
         let useWide = needsUltra(frame), lens = useWide ? wide:main
-        let spanRatio:CGFloat = useWide ? 1:mainSide
-        let zoom = Self.zoom(requested:spanRatio/frame.rect.width,ultra:useWide,
-                             limit:lens.limit,threshold:lens.threshold,native:lens.native)
+        let spanRatio = useWide == ultra ? sourceZoom : mainSpan/span
+        let zoom = shotZoom(requested:spanRatio/frame.rect.width,useWide:useWide,lens:lens)
         return spanRatio/zoom
+    }
+    func shotZoom(requested:CGFloat,useWide:Bool,lens:LensRange)->CGFloat {
+        let quality = Self.zoom(requested:requested,ultra:useWide,limit:lens.limit,threshold:lens.threshold,native:lens.native)
+        // Preserve a user-chosen enlargement, without adding more digital zoom
+        // beyond the automatic quality limit. Never exceed the requested zoom.
+        let baseline = useWide == ultra ? sourceZoom : 1
+        return max(quality,min(requested,lens.limit,baseline))
     }
 
     // The video threshold is a conservative limit, not a still-photo resolution promise.
@@ -386,8 +394,13 @@ struct ShotPlan {
     // normalized luminance over the shared region only. Input rows start at
     // the bottom of the CI bitmap. Flat patches provide insufficient evidence.
     func verifyScene(_ live:[UInt8],pose:simd_quatd?,excluding mask:CGRect?,registration:CGPoint = .zero) -> Evidence {
+        guard let score = sceneCorrelation(live,pose:pose,excluding:mask,registration:registration) else {return .uncertain}
+        return score >= 0.48 ? .similar : (score < 0.23 ? .different : .uncertain)
+    }
+
+    func sceneCorrelation(_ live:[UInt8],pose:simd_quatd?,excluding mask:CGRect?,registration:CGPoint) -> Double? {
         let w = SceneGrid.w,h = SceneGrid.h
-        guard live.count == w*h,reference.luma.count == w*h else {return .uncertain}
+        guard live.count == w*h,reference.luma.count == w*h else {return nil}
         let rotation = reference.pose.flatMap { original in pose.map { original.inverse * $0 } }
         let span = Double(reference.span)
         var n = 0.0, a = 0.0, b = 0.0, aa = 0.0, bb = 0.0, ab = 0.0
@@ -415,12 +428,11 @@ struct ShotPlan {
                 n += 1; a += p; b += q; aa += p*p; bb += q*q; ab += p*q
             }
         }
-        guard n >= 42 else {return .uncertain}
+        guard n >= 42 else {return nil}
         let va = aa-a*a/n, vb = bb-b*b/n
-        if va < 36*n {return vb < 144*n ? .uncertain : .different}
-        if vb < 16*n {return .different}
-        let similarity = (ab-a*b/n)/sqrt(va*vb)
-        return similarity >= 0.48 ? .similar : (similarity < 0.23 ? .different : .uncertain)
+        if va < 36*n {return vb < 144*n ? nil : -1}
+        if vb < 16*n {return -1}
+        return (ab-a*b/n)/sqrt(va*vb)
     }
 
 
@@ -716,7 +728,11 @@ struct AimFailure:Decodable {
 
 enum PhoneAI {
     static let model = "gpt-6.3-astra"
-    static func request(key:String,mode:String,images:[String],mainSide:CGFloat? = nil,context:String = "") throws -> URLRequest {
+    static func validModel(_ id:String) -> Bool {
+        !id.isEmpty && id != "." && id != ".." && id.utf8.allSatisfy { (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || [45,46,58,95].contains($0) }
+    }
+    static func request(key:String,mode:String,images:[String],mainSide:CGFloat? = nil,context:String = "",model:String = PhoneAI.model) throws -> URLRequest {
+        guard validModel(model) else {throw URLError(.badURL)}
         let probe = mode == "probe"
         let endpoint = probe ? "models/"+model : "responses"
         var req = URLRequest(url:URL(string:"https://api.openai.com/v1/"+endpoint)!,timeoutInterval:probe ? 15 : 60)
@@ -745,7 +761,7 @@ enum PhoneAI {
     }
 
     // Only surface known categories. Provider messages can contain sensitive input.
-    static func decode(_ data:Data?,status:Int,probe:Bool=false) -> (Data?,String?) {
+    static func decode(_ data:Data?,status:Int,probe:Bool=false,model:String = PhoneAI.model) -> (Data?,String?) {
         let obj = data.flatMap {try? JSONSerialization.jsonObject(with:$0) as? [String:Any]}
         if status != 200 || obj?["status"] as? String == "failed" {
             let err = obj?["error"] as? [String:Any]

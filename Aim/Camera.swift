@@ -35,11 +35,12 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     let ci = CIContext()
     struct Option {
         let framing: Framing
-        let score: Float
+        let score: Float?
         let thumbnail: UIImage
         var plan:PhotoPlan? = nil
         var estimated = false
         var placement:Placement? = nil
+        var portrait:PortraitReading? = nil
     }
     enum DeviceKey {
         static let query:[String:Any] = [
@@ -69,10 +70,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         }
     }
     private static nonisolated func makeRequest(_ provider:String,_ mode:String,_ images:[String],
-                                                 mainSide:CGFloat?,context:String,gateway:String,token:String,candidateKey:String?) -> URLRequest? {
+                                                 mainSide:CGFloat?,context:String,gateway:String,token:String,candidateKey:String?,model:String) -> URLRequest? {
         if provider == "openai" {
             guard let key = candidateKey ?? DeviceKey.read() else {return nil}
-            return try? PhoneAI.request(key:key,mode:mode,images:images,mainSide:mainSide,context:context)
+            return try? PhoneAI.request(key:key,mode:mode,images:images,mainSide:mainSide,context:context,model:model)
         }
         guard let url = URL(string:gateway),url.scheme == "https" else {return nil}
         var request = URLRequest(url:url,timeoutInterval:45)
@@ -89,9 +90,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     private let encoding = DispatchQueue(label:"aim.encode",qos:.userInitiated,autoreleaseFrequency:.workItem)
     private var cloudRevision:Int?
     var cloudInFlight:Bool {cloudRevision != nil}
-    private func prepareRequest(_ id:Int,provider:String,mode:String,images:[UIImage],candidateKey:String? = nil,
+    private func prepareRequest(_ id:Int,provider:String,mode:String,images:[UIImage],candidateKey:String? = nil,candidateModel:String? = nil,
                                 completion:@escaping (Data?,String?)->Void) {
         guard revision == id else {return}
+        let model = candidateModel ?? selectedModel
         cloudRevision = id
         let mainSide = scout?.ultra == true ? scout?.mainSide : nil
         let context = mode == "compose" ? scoutContext : ""
@@ -106,21 +108,21 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
             }
             let valid = encoded.count == images.count
             let request = valid ? Camera.makeRequest(provider,mode,encoded,mainSide:mainSide,context:context,
-                                                     gateway:address,token:token,candidateKey:candidateKey) : nil
+                                                     gateway:address,token:token,candidateKey:candidateKey,model:model) : nil
             DispatchQueue.main.async { [weak self] in
                 guard let self,self.revision == id,self.cloudRevision == id else {return}
                 guard let request else {
                     completion(nil,valid ? "无法创建请求 · 检查密钥" : "图像编码失败或超过大小限制")
                     return
                 }
-                self.startRequest(request,provider:provider,probe:mode == "probe",completion:completion)
+                self.startRequest(request,provider:provider,probe:mode == "probe",model:model,completion:completion)
             }
         }
     }
     final class NoRedirect:NSObject,URLSessionTaskDelegate {
         func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void) {completionHandler(nil)}
     }
-    func startRequest(_ request:URLRequest,provider:String,probe:Bool=false,completion:@escaping (Data?,String?)->Void) {
+    func startRequest(_ request:URLRequest,provider:String,probe:Bool=false,model:String,completion:@escaping (Data?,String?)->Void) {
         let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil
         config.httpCookieStorage = nil
@@ -131,7 +133,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                 completion(nil,Camera.failure(error,response,data));return
             }
             if provider == "openai" {
-                let (payload,message) = PhoneAI.decode(data,status:http.statusCode,probe:probe)
+                let (payload,message) = PhoneAI.decode(data,status:http.statusCode,probe:probe,model:model)
                 completion(payload,message)
             } else {
                 completion(data,Camera.failure(nil,response,data))
@@ -155,12 +157,18 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         guard let http = response as? HTTPURLResponse else {return "未收到服务响应"}
         return http.statusCode == 200 ? nil : AimFailure.describe(status:http.statusCode,data:data)
     }
-    func checkConnection(candidateKey:String?) {
+    private var selectedModel:String {UserDefaults.standard.string(forKey:"openAIModel") ?? PhoneAI.model}
+    private func enableAI(model:String) {
+        if model != selectedModel {originalView()}
+        UserDefaults.standard.set(model,forKey:"openAIModel")
+        setAIEnabled(true)
+    }
+    func checkConnection(candidateKey:String?,model:String,enableOnSuccess:Bool) {
         stopReview()
         revision += 1
         let id = revision
         status.text = "正在直连 OpenAI · 不发照片"
-        prepareRequest(id,provider:"openai",mode:"probe",images:[],candidateKey:candidateKey) { [weak self] _,message in
+        prepareRequest(id,provider:"openai",mode:"probe",images:[],candidateKey:candidateKey,candidateModel:model) { [weak self] _,message in
             DispatchQueue.main.async {
                 guard let self,self.revision == id,self.cloudRevision == id else {return}
                 self.stopReview()
@@ -168,15 +176,16 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                     self.status.text = "连接成功 · 钥匙串保存失败"
                     return
                 }
+                if message == nil && enableOnSuccess {self.enableAI(model:model)}
                 self.status.text = message ?? "已直连 OpenAI · 模型可见，未验证额度"
             }
         }
     }
-    func configureOpenAI(direct:Bool) {
-        let lens = expand.isOn && expand.isEnabled ? "0.5× 超广角" : "1× 主摄"
-        let purpose = direct ? "稳定后发送一张完整的"+lens+"取景帧、主体框、镜头视场、可用倍率和拍摄角度" : "发送 \(pool.count) 张候选缩略图"
-        let saved = DeviceKey.read() != nil
-        let alert = UIAlertController(title:"OpenAI 直连",message:purpose+"给 OpenAI，可能含人脸并产生 API 费用。请确保有权分享。输入的 API Key 会保存到本机钥匙串。",preferredStyle:.alert)
+    @objc func editAIKey() {configureOpenAI(settings:true)}
+    func configureOpenAI(settings:Bool) {
+        let saved = hasAIKey
+        let note = settings ? "API Key 保存在本机钥匙串。启用不会发送照片，选择 AI 拍法时才会发送。" : "本次复评会向 OpenAI 发送 \(pool.count) 张候选缩略图，可能含人脸并产生费用。"
+        let alert = UIAlertController(title:settings ? "AI 设置":"AI 复评",message:note,preferredStyle:.alert)
         alert.addTextField { f in
             f.placeholder = saved ? "已保存 · 留空使用或输入新密钥" : "粘贴 OpenAI API Key（sk-…）"
             f.isSecureTextEntry = true
@@ -185,45 +194,69 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
             f.smartDashesType = .no
             f.keyboardType = .asciiCapable
         }
+        let current = selectedModel
+        if settings {
+            alert.addTextField { f in
+                f.placeholder = "选择或输入模型 ID"
+                f.text = current
+                f.accessibilityIdentifier = "openAIModel"
+                f.autocapitalizationType = .none
+                f.autocorrectionType = .no
+                f.smartDashesType = .no
+                f.keyboardType = .asciiCapable
+                let picker = UIButton(type:.system)
+                picker.setTitle("选择模型 ▾",for:.normal)
+                picker.sizeToFit()
+                var ids=[String]()
+                for id in [current,PhoneAI.model,"gpt-4.1","gpt-4o"] where !ids.contains(id) {ids.append(id)}
+                picker.menu = UIMenu(children:ids.map { id in UIAction(title:id) { [weak f] _ in f?.text=id } })
+                picker.showsMenuAsPrimaryAction = true
+                f.rightView = picker
+                f.rightViewMode = .always
+            }
+        }
+        let modelField = settings ? alert.textFields?.last : nil
         alert.addAction(UIAlertAction(title:"取消",style:.cancel))
-        alert.addAction(UIAlertAction(title:"其他模型（自有服务）",style:.default) { _ in self.chooseProvider(direct:direct) })
+        if !settings {alert.addAction(UIAlertAction(title:"其他模型（自有服务）",style:.default) { _ in self.chooseProvider() })}
         if saved {
             alert.addAction(UIAlertAction(title:"删除本机密钥",style:.destructive) { _ in
                 self.stopReview()
-                self.status.text = DeviceKey.remove() ? "已删除本机密钥" : "删除失败 · 请重试"
+                if DeviceKey.remove() {self.setAIEnabled(false);self.status.text="已删除本机密钥 · 仅使用本地构图"}
+                else {self.status.text="删除失败 · 请重试"}
             })
         }
         let field = alert.textFields?.first
         let submit:(Bool)->Void = { [weak self] probe in
             guard let self else {return}
+            let model = (modelField?.text ?? current).trimmingCharacters(in:.whitespacesAndNewlines)
+            guard PhoneAI.validModel(model) else {self.status.text="请输入有效的模型 ID";return}
             let text = field?.text?.trimmingCharacters(in:.whitespacesAndNewlines) ?? ""
             field?.text = nil
             if !text.isEmpty {
                 guard text.hasPrefix("sk-"),text.count > 12,text.utf8.allSatisfy({(33...126).contains($0)}) else {
                     self.status.text = "请粘贴完整的 OpenAI API Key";return
                 }
-                if probe {self.checkConnection(candidateKey:text);return}
+                if probe {self.checkConnection(candidateKey:text,model:model,enableOnSuccess:settings);return}
                 guard DeviceKey.save(text) else {self.status.text = "钥匙串保存失败";return}
             } else if !saved {self.status.text = "请先输入 OpenAI API Key";return}
-            if probe {self.checkConnection(candidateKey:nil);return}
-            if direct {
-                self.planning = false
-                self.startComposition(provider:"openai")
-            } else {self.sendReview("openai")}
+            if probe {self.checkConnection(candidateKey:nil,model:model,enableOnSuccess:settings);return}
+            if settings {self.enableAI(model:model)}
+            else {self.sendReview("openai")}
         }
         alert.addAction(UIAlertAction(title:"只测连接（不发照片）",style:.default) { _ in submit(true) })
-        alert.addAction(UIAlertAction(title:"本次发送",style:.default) { _ in submit(false) })
+        alert.addAction(UIAlertAction(title:settings ? "保存并启用":"本次发送",style:.default) { _ in submit(false) })
         present(alert,animated:true)
     }
     let composeButton = UIButton(type:.system)
     let compareButton = UIButton(type:.system)
-    var composeVendor:String?
+    let shotReason=UILabel()
     var localList = [Option]()
     var remoteList = [Option]()
     var lastFailure:String?
     var remoteModel = ""
     var showingCloud = false
     func clearComparison() {
+        shotReason.isHidden=true
         lastFailure = nil
         localList = []
         remoteList = []
@@ -238,8 +271,8 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         renderOptions(showingCloud ? remoteList : localList,forPlacement:false,reviewed:showingCloud)
         compareButton.setTitle(showingCloud ? "看本地" : "看 AI",for:.normal)
         status.text = showingCloud ? remoteModel + " · 点选构图" : "本地推荐 · 点选构图"
-        if let scout,viewingWide != scout.ultra || shootingZoom != 1 {
-            setLens(scout.ultra,thenRank:false)
+        if let scout,viewingWide != scout.ultra || shootingZoom != scout.sourceZoom {
+            setLens(scout.ultra,zoom:scout.sourceZoom)
         }
     }
     func setupDirect() {
@@ -254,51 +287,40 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         compareButton.isHidden = true
         compareButton.addTarget(self,action:#selector(toggleSource),for:.touchUpInside)
     }
-    @objc func changeAI() {
-        UserDefaults.standard.set(aiSwitch.isOn,forKey:"aiComposition")
-        if !aiSwitch.isOn && (cloudInFlight || !remoteList.isEmpty || !suggest.isEnabled || composeVendor != nil) {
-            originalView()
-            return
-        }
-        review.isHidden = !aiSwitch.isOn || pool.count < 2 || picked != nil || cloudInFlight || showingCloud
-        if options.isEmpty && suggest.isEnabled {
-            status.text = aiSwitch.isOn ? "点推荐构图 · 可选本地或 AI" : "仅使用本地构图"
-        }
+    private var hasAIKey:Bool {
+#if DEBUG && targetEnvironment(simulator)
+        if replayEnabled {return !ProcessInfo.processInfo.arguments.contains("-missingAIKey")}
+#endif
+        return DeviceKey.read() != nil
     }
-
+    @objc func changeAI() {
+        if aiSwitch.isOn {
+            setAIEnabled(false)
+            editAIKey()
+        } else {setAIEnabled(aiSwitch.isOn)}
+    }
+    private func setAIEnabled(_ enabled:Bool) {
+        aiSwitch.setOn(enabled,animated:true)
+        UserDefaults.standard.set(enabled,forKey:"aiComposition")
+        if !enabled && (cloudInFlight || !remoteList.isEmpty || !suggest.isEnabled) {originalView()}
+        review.isHidden = !enabled || pool.count < 2 || picked != nil || cloudInFlight || showingCloud
+        if options.isEmpty && suggest.isEnabled {status.text = enabled ? "AI 已启用 · 点推荐构图选择拍法":"仅使用本地构图"}
+    }
     @objc func chooseRecommendation() {
         if planning {recommend();return}
-        guard !subjectUnavailable else {status.text = "请重新点选主体";return}
+        if !aiSwitch.isOn {
+            guard !subjectUnavailable else {status.text="请重新点选主体";return}
+            recommend();return
+        }
         chooseComposition()
     }
-
-    private func startComposition(provider:String?) {
-        guard !subjectUnavailable,provider == nil || aiSwitch.isOn else {return}
-        composeVendor = provider
-        recommend()
-    }
-
     private func chooseComposition() {
-        guard aiSwitch.isOn else {startComposition(provider:nil);return}
-        let saved = DeviceKey.read() != nil
-        let title = selectedSubject == nil ? "推荐构图" : "为白框主体构图"
-        let lens = (expand.isOn && expand.isEnabled ? "0.5× 超广角" : "1× 主摄")
-        let note = "本地构图不上传。AI 构图会在画面稳定后向 OpenAI 发送一张完整取景帧（" + lens + "）、主体框和拍摄参数，可能含人脸并产生费用。"
-        let sheet = UIAlertController(title:title,message:note,preferredStyle:.actionSheet)
-        sheet.addAction(UIAlertAction(title:"本地构图",style:.default) { _ in
-            self.startComposition(provider:nil)
-        })
-        sheet.addAction(UIAlertAction(title:saved ? "AI 构图 · 本次发送" : "AI 构图",style:.default) { _ in
-#if DEBUG && targetEnvironment(simulator)
-            if self.replayEnabled {self.startComposition(provider:"openai");return}
-#endif
-            if saved {self.startComposition(provider:"openai")}
-            else {self.configureOpenAI(direct:true)}
-        })
-        if saved {
-            sheet.addAction(UIAlertAction(title:"AI 设置",style:.default) { _ in
-                self.configureOpenAI(direct:true)
-            })
+        let note="AI 构图保留当前主体，未点选时由本地选择。AI 主体 + AI 构图忽略点选，从整张图发现主体。选择任一 AI 拍法即同意本次发送一张稳定取景帧及拍摄参数给 OpenAI，可能含人脸并产生费用。本地构图不上传。"
+        let sheet=UIAlertController(title:"选择构图方式",message:note,preferredStyle:.actionSheet)
+        for (title,mode) in [("本地构图",RecommendationMode.local),("AI 构图",.currentSubject),("AI 主体 + AI 构图",.discover)] {
+            let action=UIAlertAction(title:title,style:.default) { _ in self.recommend(mode) }
+            action.isEnabled = mode == .discover || !subjectUnavailable
+            sheet.addAction(action)
         }
         sheet.addAction(UIAlertAction(title:"取消",style:.cancel))
         sheet.popoverPresentationController?.sourceView = suggest
@@ -322,53 +344,35 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         renderOptions(list,forPlacement:false,reviewed:true)
         status.text = model + " · 选方案后按提示拍摄"
     }
-    func sendScene(_ id:Int,_ source:CGImage,_ provider:String,faceBox:CGRect?,bodyBox:CGRect?,localScene:LocalScene?) {
+    func sendScene(_ id:Int,_ source:CGImage,intent:CompositionFrame) {
         guard revision == id else {return}
-        let portrait = portraitReference
-        let primary = selectedSubject?.feature ?? (portrait == nil ? nil:localScene?.primary)
-        prepareRequest(id,provider:provider,mode:"compose",images:[UIImage(cgImage:source)]) { [weak self] data,message in
-            var failure = message
-            var proposals = [Option]()
-            var model = ""
-            if provider == "openai",let data,message == nil {
-                model = PhoneAI.model
-                let plans = PhotoPlan.decode(data,face:faceBox,body:bodyBox)
-                for candidate in plans {
-                    let plan:PhotoPlan
-                    if let locked = primary {
-                        guard let bound = candidate.locking(locked) else {continue}
-                        plan = bound
-                    } else {plan = candidate}
-                    let f = plan.framing
-                    if plan.composition == "thirds",let portrait,!portrait.accepts(f.rect) {continue}
-                    let r = f.rect.applying(CGAffineTransform(scaleX:CGFloat(source.width),y:CGFloat(source.height))).integral
-                    if let crop = source.cropping(to:r) {
-                        proposals.append(Option(framing:f,score:Float(plan.score ?? 0),thumbnail:UIImage(cgImage:crop),
-                                                plan:plan,estimated:plan.preview.type == "reference"))
-                    }
+        let model = selectedModel
+        let portrait = intent.locked == nil ? nil:portraitReference
+        prepareRequest(id,provider:"openai",mode:"compose",images:[UIImage(cgImage:source)]) { [weak self] data,message in
+            guard let self else {return}
+            guard let data,message == nil else {
+                DispatchQueue.main.async {
+                    guard self.revision==id,self.cloudRevision==id else {return}
+                    self.stopReview()
+                    self.publishDirect([],model:"",issue:message)
                 }
-                if proposals.isEmpty {failure = "没有可用的 AI 方案 · 已保留本地推荐"}
-            } else if let data,message == nil,
-               let result = try? JSONDecoder().decode(SceneReply.self,from:data) {
-                model = result.model
-                let frames = result.valid(face:faceBox,body:bodyBox)
-                if frames.isEmpty {
-                    failure = result.valid(face:nil).isEmpty ? "模型未提供有效的取景范围" : "方案会裁到人物 · 已保留本地方案"
-                }
-                for f in frames {
-                    let r = f.rect.applying(CGAffineTransform(scaleX:CGFloat(source.width),y:CGFloat(source.height))).integral
-                    if let crop = source.cropping(to:r) {
-                        if let plan = localScene?.plan(f,score:0) {
-                            proposals.append(Option(framing:f,score:0,thumbnail:UIImage(cgImage:crop),plan:plan))
-                        }
-                    }
-                }
+                return
             }
-            let finished = proposals, label = model, problem = failure
-            DispatchQueue.main.async {
-                guard let self,self.revision == id,self.cloudRevision == id else {return}
-                self.stopReview()
-                self.publishDirect(finished,model:label,issue:problem)
+            self.ranking.async {
+                let list=intent.cards(data,image:source,portrait:portrait).map{c in
+                    Option(framing:c.plan.framing,score:c.aesthetic,thumbnail:UIImage(cgImage:c.image),
+                           plan:c.plan,estimated:c.plan.preview.type=="reference",portrait:c.portrait)
+                }
+                self.queue.async {
+                    let current=self.sameCompositionView(intent.scout)
+                    DispatchQueue.main.async {
+                        guard self.revision==id,self.cloudRevision==id else {return}
+                        self.stopReview()
+                        guard current else {self.originalView();self.status.text="画面已变化 · 请重新推荐";return}
+                        self.publishDirect(list,model:model,issue:list.isEmpty ? "没有可拍的 AI 方案 · 可选本地或重新取景":nil)
+                        if intent.locked==nil && !list.isEmpty {self.discoveryCache=(intent.scout,list,self.localList)}
+                    }
+                }
             }
         }
     }
@@ -382,24 +386,23 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         reviewTask = nil
         review.isEnabled = true
     }
-    @objc func chooseJudge() {configureOpenAI(direct:false)}
-    func chooseProvider(direct:Bool) {
-        let sheet = UIAlertController(title:direct ? "AI 主动构图" : "AI 复评",message:direct ? "仅本次发送一张稳定后的完整取景帧，含画面边缘及可能出现的人脸。你的服务和所选厂商将收到图片，可能产生费用。请确认有权分享。" : "仅本次发送候选预览图（可能含人脸）到你的服务及所选模型提供商，可能产生 API 费用。请确认有权分享。",preferredStyle:.actionSheet)
+    @objc func chooseJudge() {configureOpenAI(settings:false)}
+    func chooseProvider() {
+        let sheet = UIAlertController(title:"AI 复评",message:"本次向你的服务及所选模型发送候选缩略图，可能含人脸并产生费用。",preferredStyle:.actionSheet)
         for (vendor,name) in [("google","Google · Gemini 4 Carbon"),("anthropic","Anthropic · Claude Opus 5.6"),("qwen","阿里云 · Qwen4-Max")] {
-            sheet.addAction(UIAlertAction(title:name,style:.default) { _ in self.confirmJudge(vendor,name,direct:direct) })
+            sheet.addAction(UIAlertAction(title:name,style:.default) { _ in self.confirmJudge(vendor,name) })
         }
         sheet.addAction(UIAlertAction(title:"保持本地",style:.cancel))
-        sheet.popoverPresentationController?.sourceView = direct ? suggest : review
+        sheet.popoverPresentationController?.sourceView = review
         present(sheet,animated:true)
     }
-    func confirmJudge(_ provider:String,_ name:String,direct:Bool) {
-        let lens = expand.isOn && expand.isEnabled ? "0.5× 超广角" : "1× 主摄"
-        let instruction = direct ? "发送一帧未裁切的"+lens+"画面，由模型独立推荐取景框。" : "发送 \(pool.count) 张缩略图供排序。"
+    func confirmJudge(_ provider:String,_ name:String) {
+        let instruction = "发送 \(pool.count) 张缩略图供排序。"
         let alert = UIAlertController(title:name,message:instruction+"填写自有 HTTPS 服务地址和 Aim 访问令牌，切勿填写厂商 API Key。凭据仅保留在内存中。",preferredStyle:.alert)
         alert.addTextField { f in f.placeholder = "https://你的域名/rank"; f.text = self.gateway; f.keyboardType = .URL; f.autocapitalizationType = .none; f.autocorrectionType = .no }
         alert.addTextField { f in f.placeholder = "AIM_TOKEN"; f.isSecureTextEntry = true; f.text = self.sessionToken }
         alert.addAction(UIAlertAction(title:"取消",style:.cancel))
-        alert.addAction(UIAlertAction(title:direct ? "稳定后发送一次" : "发送并复评",style:.default) { [weak self,weak alert] _ in
+        alert.addAction(UIAlertAction(title:"发送并复评",style:.default) { [weak self,weak alert] _ in
             guard let self,let fields = alert?.textFields, let addr = fields[0].text,let token = fields[1].text,
                 let url = URL(string:addr),url.scheme == "https",url.host != nil,url.user == nil,url.password == nil,
                 url.path.hasSuffix("/rank"),token.count >= 32,!token.hasPrefix("sk-"),
@@ -408,11 +411,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
             }
             self.gateway = addr
             self.sessionToken = token
-            if direct {
-                self.planning = false
-                self.composeVendor = provider
-                self.recommend()
-            } else {self.sendReview(provider)}
+            self.sendReview(provider)
         })
         present(alert,animated:true)
     }
@@ -649,6 +648,21 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     var previewGeneration = 0
     var scanGeneration = 0
     var pendingSeed:SubjectSeed?
+    private var discoveryCache:(Scout,[Option],[Option])?
+    private var lastCompositionFrame:(Observation,Double)?
+    // Capture queue. A revision alone cannot detect a pan while waiting.
+    private func sameCompositionView(_ scout:Scout)->Bool {
+        guard let (frame,time)=lastCompositionFrame,active,CACurrentMediaTime()-time < 1.5,
+              !frame.turning,let device=currentDevice,usingWide==scout.ultra else {return false}
+        let span=Camera.span(device)/device.videoZoomFactor
+        guard abs(span/scout.span-1)<0.04 else {return false}
+        let shot=ShotPlan(scout:scout,frame:.full,subject:nil,face:false,liveSpan:span)
+        if let pose=frame.pose,scout.pose != nil {
+            guard let rect=shot.projected(Framing.full.rect,pose:pose),
+                  max(abs(rect.midX-0.5),abs(rect.midY-0.5)) <= 0.04 else {return false}
+        }
+        return shot.verifyScene(frame.light,pose:frame.pose,excluding:nil) == .similar
+    }
 
     func startPreview(_ point:CGPoint? = nil) {
         selectedSubject = nil
@@ -682,7 +696,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
 
     var pending: Int?
     var pendingPlacement = false
-    var pendingVendor:String?
+    var pendingMode:RecommendationMode = .local
     var stability = Stillness()
     var requestedAt = 0.0
     func luminance(_ pixels:CVPixelBuffer) -> [UInt8] {
@@ -838,7 +852,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         let id = revision, subject = item.plan?.visual.anchors.first?.sourceBox.rect
         let face = item.plan?.visual.anchors.first?.kind == .face
         let target = item.framing
-        let checkView = selectedSubject?.userSelected == true && !showingCloud && item.placement == nil && item.plan?.preview.type == "crop"
+        let checkView = (selectedSubject?.userSelected == true || item.plan?.subjectIds != nil) && item.placement == nil && item.plan?.preview.type == "crop"
         let preferred = item.plan?.geometry.preferredZoom
         let useUltra = scout.needsUltra(target) || (scout.ultra && preferred == 0.5)
         controls(false)
@@ -859,9 +873,9 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                 let format = device.activeFormat
                 let cropZoom = span/(scout.span*target.rect.width)
                 let desired = preferred.map { $0/(ultra ? 0.5:1) } ?? cropZoom
-                let zoom = Scout.zoom(requested:min(cropZoom,desired),
-                    ultra:ultra,limit:device.maxAvailableVideoZoomFactor,
-                    threshold:format.videoZoomFactorUpscaleThreshold,native:format.secondaryNativeResolutionZoomFactors)
+                let zoom = scout.shotZoom(requested:min(cropZoom,desired),useWide:ultra,lens:.init(
+                    limit:device.maxAvailableVideoZoomFactor,threshold:format.videoZoomFactorUpscaleThreshold,
+                    native:format.secondaryNativeResolutionZoomFactors))
                 let ready = self.prepare(device,zoom:switched ? zoom : 1)
                 factor = device.videoZoomFactor
                 viewUnavailable = checkView && !target.matchesFieldOfView(span/(factor*scout.span))
@@ -883,7 +897,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                     return
                 }
                 self.placement = item.placement
-                self.multiGuide = item.plan.map {MultiGuide($0,portrait:self.portraitReference)}
+                self.multiGuide = item.plan.map {MultiGuide($0,portrait:$0.subjectIds == nil ? self.portraitReference:item.portrait)}
                 self.steering = selected
                 self.status.text = "稳住手机 · 正在调整"
             }
@@ -910,6 +924,58 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     var tiltHint:String?
     var needsResumeReset = false
     var shootingZoom:CGFloat = 1
+    private var supportsUltraWide = false
+    private var pinchStart:CGFloat?
+    private var nextPinch:CGFloat?
+    private var applyingPinch = false
+    @objc private func pinchZoom(_ gesture:UIPinchGestureRecognizer) {
+        if gesture.state == .began {
+#if DEBUG && targetEnvironment(simulator)
+            if replayEnabled {return}
+#endif
+            guard shutter.isEnabled, !applyingPinch else {return}
+            pinchStart = shootingZoom * (viewingWide ? 0.5:1)
+            resetComposition()
+            controls(false)
+            status.text = "双指缩放 · 松手后可拍摄"
+        }
+        guard let start=pinchStart else {return}
+        nextPinch=max(supportsUltraWide ? 0.5:1,start*gesture.scale)
+        if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {pinchStart=nil}
+        applyPinch()
+    }
+    // Only one camera change in flight. A fast gesture replaces, rather than
+    // queues, intermediate zoom values while a physical lens is switching.
+    private func applyPinch() {
+        guard !applyingPinch,let target=nextPinch else {return}
+        applyingPinch=true
+        nextPinch=nil
+        queue.async {
+            let wide=target<1
+            var ok=false
+            if self.active && !self.busy && self.switchInput(wide),let device=self.currentDevice {
+                do {
+                    try device.lockForConfiguration()
+                    device.videoZoomFactor=max(device.minAvailableVideoZoomFactor,min(target/(wide ? 0.5:1),device.maxAvailableVideoZoomFactor))
+                    device.unlockForConfiguration()
+                    self.analysisEpoch += 1
+                    self.settleUntil=CACurrentMediaTime()+0.2
+                    ok=true
+                } catch {}
+            }
+            let actualWide=self.usingWide,zoom=self.currentDevice?.videoZoomFactor ?? 1,success=ok
+            DispatchQueue.main.async {
+                self.reflectLens(actualWide,zoom:zoom)
+                self.applyingPinch=false
+                if self.nextPinch != nil {self.applyPinch()}
+                else if self.pinchStart == nil {
+                    self.controls(true)
+                    self.status.text=success ? "轻点主体、推荐构图或直接拍摄":"无法调整倍率 · 请重试"
+                    self.resetAfterResume()
+                }
+            }
+        }
+    }
     func clearSteering() {
         placement = nil
         hideFrames()
@@ -998,8 +1064,6 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     let suggest = UIButton(type:.system), reset = UIButton(type:.system)
     let tiles = (0..<3).map { _ in UIButton() }
 
-    let expand = UISwitch()
-    let expandLabel = UILabel()
     let aiSwitch = UISwitch()
     let aiLabel = UILabel()
     let lensLabel = UILabel()
@@ -1007,11 +1071,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     var usingWide = false   // capture queue
     var settleUntil = 0.0
 
-    func configureExpansion() {
-        expandLabel.text = "扩展视野"
-        expandLabel.font = .systemFont(ofSize:13,weight:.medium)
-        expandLabel.textAlignment = .center
-        expandLabel.textColor = .white
+    func configureCameraControls() {
         lensLabel.font = .systemFont(ofSize:13,weight:.semibold)
         lensLabel.textColor = .white
         lensLabel.textAlignment = .center
@@ -1021,27 +1081,18 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         lensLabel.backgroundColor = UIColor.black.withAlphaComponent(0.58)
         lensLabel.layer.cornerRadius = 14
         lensLabel.clipsToBounds = true
-        aiLabel.text = "AI 构图"
-        aiLabel.font = expandLabel.font
+        aiLabel.text = "AI 构图 · 设置"
+        aiLabel.isUserInteractionEnabled=true
+        aiLabel.addGestureRecognizer(UITapGestureRecognizer(target:self,action:#selector(editAIKey)))
+        aiLabel.font = .systemFont(ofSize:13,weight:.medium)
         aiLabel.textColor = .white
         aiLabel.textAlignment = .center
         aiSwitch.sizeToFit()
         aiSwitch.accessibilityIdentifier = "aiComposition"
         aiSwitch.accessibilityLabel = "AI 构图"
-        aiSwitch.isOn = UserDefaults.standard.bool(forKey:"aiComposition")
+        aiSwitch.isOn = UserDefaults.standard.bool(forKey:"aiComposition") && hasAIKey
         aiSwitch.addTarget(self,action:#selector(changeAI),for:.valueChanged)
-        expand.sizeToFit()
-        expand.accessibilityLabel = "推荐构图时扩展视野"
-        expand.isOn = UserDefaults.standard.bool(forKey:"expandFraming")
-        expand.isEnabled = false
-        expand.addTarget(self,action:#selector(changeExpansion),for:.valueChanged)
-        for v in [expand,expandLabel,lensLabel,aiLabel,aiSwitch] {view.addSubview(v)}
-    }
-    @objc func changeExpansion() {
-        UserDefaults.standard.set(expand.isOn,forKey:"expandFraming")
-        if selectedSubject != nil && options.isEmpty && suggest.isEnabled && !cloudInFlight {return}
-        originalView()
-        if expand.isOn {status.text = "点推荐构图 · 使用超广角"}
+        for v in [lensLabel,aiLabel,aiSwitch] {view.addSubview(v)}
     }
     func controls(_ enabled:Bool) {
         review.isUserInteractionEnabled = enabled
@@ -1049,7 +1100,6 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         compareButton.isEnabled = enabled
         shutter.isEnabled = enabled
         strip.isUserInteractionEnabled = enabled
-        expand.isUserInteractionEnabled = enabled
         aiSwitch.isEnabled = enabled
         shutter.alpha = enabled ? 1 : 0.45
     }
@@ -1082,13 +1132,13 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         settleUntil = CACurrentMediaTime() + 0.45
         return accepted
     }
-    func setLens(_ wide:Bool, thenRank:Bool) {
+    func setLens(_ wide:Bool,zoom requested:CGFloat = 1) {
         controls(false)
         let id = revision
-        status.text = wide ? "正在扩展视野…" : "正在恢复主摄…"
+        status.text = "正在恢复取景…"
         queue.async {
             let switched = self.switchInput(wide)
-            let prepared = self.currentDevice.map{self.prepare($0,zoom:1)} ?? false
+            let prepared = self.currentDevice.map{self.prepare($0,zoom:requested)} ?? false
             let success = switched && prepared
             let zoom = self.currentDevice?.videoZoomFactor ?? 1
             let actual = self.usingWide
@@ -1099,14 +1149,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                 if !success {
                     self.status.text = "相机调整失败 · 请重试"
                     self.reset.isHidden = !actual
-                    self.composeVendor = nil
                     if !actual { self.planning = false; self.placeButton.isHidden = false }
                     return
                 }
-                if thenRank && UIApplication.shared.applicationState == .active {
-                    self.reset.isHidden = false
-                    self.recommend()
-                } else {self.status.text = self.options.isEmpty ? "轻点快门拍照" : "选方案后按提示拍摄"}
+                self.status.text = self.options.isEmpty ? "轻点快门拍照" : "选方案后按提示拍摄"
             }
         }
     }
@@ -1140,7 +1186,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         reset.setTitle("退出",for:.normal)
         reset.isHidden = true
         suggest.setTitle("推荐构图",for:.normal)
-        reset.addTarget(self,action:#selector(originalView),for:.touchUpInside)
+        reset.addTarget(self,action:#selector(cancelSelection),for:.touchUpInside)
         suggest.addTarget(self,action:#selector(chooseRecommendation),for:.touchUpInside)
     }
     func positionPreview() {
@@ -1153,11 +1199,36 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
             tile.layer.borderWidth = picked == tile.tag ? 3 : 0
         }
     }
+    @objc func cancelSelection() {
+        guard reset.title(for:.normal)=="取消点选",let cache=discoveryCache else {originalView();return}
+        let id=revision
+        queue.async {
+            let valid=self.sameCompositionView(cache.0)
+            DispatchQueue.main.async {
+                guard self.revision==id else {return}
+                guard valid else {self.originalView();return}
+                self.stopReview();self.revision += 1;self.clearSteering();self.startPreview()
+                self.scout=cache.0;self.localList=cache.2;self.pool=cache.2
+                self.subjectUnavailable=false;self.suggest.isEnabled=true;self.reset.setTitle("退出",for:.normal)
+                self.publishDirect(cache.1,model:self.selectedModel)
+            }
+        }
+    }
     @objc func originalView() {
+        resetComposition()
+#if DEBUG && targetEnvironment(simulator)
+        if replayEnabled {return}
+#endif
+        if viewingWide || shootingZoom != 1 {setLens(false)}
+        else {queue.async {
+            if !self.busy,let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:1)}
+        }}
+    }
+    private func resetComposition() {
+        discoveryCache=nil
 #if DEBUG && targetEnvironment(simulator)
         if replayEnabled {resetReplay();return}
 #endif
-        composeVendor = nil
         clearComparison()
         planning = false
         placeButton.isHidden = false
@@ -1178,13 +1249,30 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         status.text = "原景 · 轻点快门拍照"
         scout = nil
         startPreview()
-        if viewingWide || shootingZoom != 1 {setLens(false,thenRank:false)}
-        else {queue.async {
-            if !self.busy,let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:1)}
-        }}
     }
     @objc func pick(_ button:UIButton) {
         guard options.indices.contains(button.tag) else {return}
+        let item=options[button.tag]
+        if item.plan?.subjectIds != nil,let scout {
+#if DEBUG && targetEnvironment(simulator)
+            if replayEnabled {pickConfirmed(button);return}
+#endif
+            let id=revision,shot=steering
+            queue.async {
+                let valid:Bool
+                if let shot,let (f,time)=self.lastCompositionFrame {
+                    valid=CACurrentMediaTime()-time < 1.5 && !f.turning && shot.verifyScene(f.light,pose:f.pose,excluding:nil) == .similar
+                } else {valid=self.sameCompositionView(scout)}
+                DispatchQueue.main.async {
+                    guard self.revision==id,self.options.indices.contains(button.tag),self.options[button.tag].plan?.id==item.plan?.id else {return}
+                    if valid {self.pickConfirmed(button)} else {self.originalView();self.status.text="画面已变化 · 请重新推荐"}
+                }
+            }
+            return
+        }
+        pickConfirmed(button)
+    }
+    private func pickConfirmed(_ button:UIButton) {
         stopReview()
         revision += 1
         queue.async { self.pending = nil }
@@ -1194,6 +1282,8 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         previewGeneration += 1
         queue.async {self.previewing = false}
         clearSteering()
+        shotReason.text=item.plan?.reason
+        shotReason.isHidden=item.plan?.subjectIds == nil
         review.isHidden = true
         referenceThumbnail.image = item.thumbnail
         referenceThumbnail.isHidden = false
@@ -1216,7 +1306,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         placeButton.isHidden = true
         review.isHidden = true
         reset.isHidden = false
-        reset.setTitle("取消",for:.normal)
+        reset.setTitle("取消点选",for:.normal)
         suggest.setTitle("推荐构图",for:.normal)
         view.setNeedsLayout()
         status.text = "正在识别主体…"
@@ -1225,15 +1315,15 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         if replayEnabled {replaySubject(point)}
 #endif
     }
-    func recommend() {
+    func recommend(_ mode:RecommendationMode = .local) {
 #if DEBUG && targetEnvironment(simulator)
-        if replayEnabled {composeVendor = nil;replayRecommend();return}
+        if replayEnabled {replayRecommend(mode);return}
 #endif
         composeButton.isHidden = true
         clearComparison()
         let wantsPlacement = planning
-        let seed = planning ? nil : selectedSubject
-        if planning {selectedSubject = nil; subjectUnavailable = false}
+        let seed = planning ? nil : mode.seed(selectedSubject)
+        if planning || mode == .discover {showSubject(nil);subjectUnavailable = false}
         previewGeneration += 1
         queue.async {self.previewing = false; self.analysisEpoch += 1}
         placeButton.isHidden = true
@@ -1246,17 +1336,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         positionPreview()
         stopReview()
         revision += 1
-        let wantsUltra = expand.isOn && expand.isEnabled
-        if wantsUltra != viewingWide || shootingZoom != 1 {
-            setLens(wantsUltra,thenRank:true)
-            return
-        }
         let id = revision
-        let once = composeVendor
-        composeVendor = nil
         suggest.isEnabled = false
         suggest.setTitle(planning ? "站位分析" : "构图分析",for:.normal)
-        status.text = seed == nil ? "请稳住画面 · 稳定后推荐" : "已点选主体 · 稳住手机"
+        status.text = seed?.userSelected == true ? "已点选主体 · 稳住手机":"请稳住画面 · 稳定后推荐"
         reset.isHidden = false
         reset.setTitle("取消",for:.normal)
         queue.async {
@@ -1268,42 +1351,32 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                 return
             }
             self.pendingSeed = seed
-            if let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:1)}
+            if let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:device.videoZoomFactor)}
             self.stability = Stillness()
             self.requestedAt = CACurrentMediaTime()
-            self.pendingVendor = once
+            self.pendingMode = mode
             self.pendingPlacement = wantsPlacement
             self.pending = id
         }
     }
     func rank(_ id:Int, pixels:CVPixelBuffer, subject:CGRect?, observation:Observation, forPlacement:Bool) {
-        let face = !observation.faces.isEmpty
         let seed = pendingSeed
         let tapped = seed?.userSelected == true && !forPlacement
         pendingSeed = nil
         let span = currentDevice.map { Camera.span($0)/$0.videoZoomFactor } ?? mainSpan
         let reference = Scout(ultra:usingWide,span:span,mainSpan:mainSpan,
             aspect:CGFloat(CVPixelBufferGetWidth(pixels))/CGFloat(CVPixelBufferGetHeight(pixels)),
-            pose:observation.pose,luma:observation.light)
+            pose:observation.pose,luma:observation.light,sourceZoom:currentDevice?.videoZoomFactor ?? 1)
         func range(_ d:AVCaptureDevice?) -> Scout.LensRange {
             .init(limit:d?.maxAvailableVideoZoomFactor ?? 1,threshold:d?.activeFormat.videoZoomFactorUpscaleThreshold ?? 1,
                   native:d?.activeFormat.secondaryNativeResolutionZoomFactors ?? [])
         }
         let wideRange = range(currentDevice)
-        let mainRange = tapped && usingWide ? range(AVCaptureDevice.default(.builtInWideAngleCamera,for:.video,position:.back)):wideRange
-        let vendor = pendingVendor
-        pendingVendor = nil
+        let mainRange = usingWide ? range(AVCaptureDevice.default(.builtInWideAngleCamera,for:.video,position:.back)):wideRange
+        let mode = pendingMode
         DispatchQueue.main.async {
             guard self.revision == id else {return}
             self.scout = reference
-            let hfov = 2 * atan(reference.span*reference.aspect)*180/CGFloat.pi
-            let vfov = 2 * atan(reference.span)*180/CGFloat.pi
-            let zooms = reference.ultra ? "0.5,1,2":"1,2"
-            self.scoutContext = "Portrait frame. Horizontal/vertical FOV \(hfov)/\(vfov) degrees. Source zoom \(reference.ultra ? 0.5:1). Prefer zoom from [\(zooms)] or null."
-            if let angles = observation.angles {
-                self.scoutContext += " Current pitch \(angles.pitch) deg."
-                if let roll = angles.roll {self.scoutContext += " Current roll \(roll) deg."}
-            }
         }
         ranking.async {
             let source = CIImage(cvPixelBuffer:pixels)
@@ -1337,24 +1410,25 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                     VNImageRequestHandler(cvPixelBuffer:pixels,orientation:.up),
                     mirrored:{ VNImageRequestHandler(cvPixelBuffer:pixels,orientation:.upMirrored) },
                     previous:previousPet)
-                let locked = seed.flatMap { SubjectSeed.detect(source,frame:reference,faces:observation.faces,
+                var locked = seed.flatMap { SubjectSeed.detect(source,frame:reference,faces:observation.faces,
                     bodies:humans,pets:pets,tap:nil,prior:$0) }
-                if seed != nil && locked == nil {
+                if mode == .currentSubject && !tapped && locked == nil {
+                    locked = SubjectSeed.detect(source,frame:reference,faces:observation.faces,bodies:humans,pets:pets,tap:nil,prior:nil)
+                }
+                if (tapped || mode == .currentSubject) && locked == nil {
                     DispatchQueue.main.async {
                         guard self.revision == id else {return}
                         self.suggest.isEnabled = true
                         self.suggest.setTitle("推荐构图",for:.normal)
-                        self.subjectUnavailable = true
-                        self.status.text = "未找回原主体 · 请重新点选"
+                        self.subjectUnavailable = tapped
+                        self.status.text = tapped ? "未找回原主体 · 请重新点选":"本地未识别主体 · 可点选或选择 AI 主体 + AI 构图"
                     }
                     return
                 }
                 if let locked {
                     DispatchQueue.main.async {
                         guard self.revision == id else {return}
-                        let b = locked.box
                         self.showSubject(SubjectSeed(feature:locked,scout:reference,userSelected:tapped))
-                        self.scoutContext += " Locked primary subject: \(locked.kind.rawValue), sourceBox (x,y,width,height) = (\(b.minX),\(b.minY),\(b.width),\(b.height)). Use exactly this as the first required anchor and preserve the entire subject in every preview."
                     }
                 }
                 let scene = forPlacement ? nil : LocalScene.select(reference:reference,faces:observation.faces,
@@ -1368,23 +1442,17 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                 DispatchQueue.main.async {
                     guard self.revision == id else {return}
                     self.portraitReference = portrait
-                    if let portrait {
-                        self.scoutContext += " For thirds align the person's vertical axis x=\(portrait.axis(portrait.style(1))) to a vertical third."
-                        if portrait.upper,let eyes = portrait.eyes {
-                            self.scoutContext += " Put the eye midpoint (\(eyes.x),\(eyes.y)) on the upper third."
-                        } else if !portrait.upper {
-                            self.scoutContext += " Preserve full head and feet with margins. Prefer scenery opposite the person. Do not put the body center on a horizontal third."
-                        }
-                    }
                 }
                 let protection = body.isNull ? nil : body
-                if let provider = vendor {
+                if let intent=mode.intent(scout:reference,main:mainRange,wide:wideRange,subject:locked,
+                                          faces:observation.faces,bodies:humans,pets:pets,marks:others) {
                     let fullFrame = self.ci.createCGImage(source,from:source.extent)
                     DispatchQueue.main.async {
                         guard self.revision == id else {return}
                         if let fullFrame {
                             self.status.text = "AI 和本地正在独立构图…"
-                            self.sendScene(id,fullFrame,provider,faceBox:face ? subject : nil,bodyBox:protection,localScene:scene)
+                            self.scoutContext=intent.context(angles:observation.angles,portrait:mode == .currentSubject ? portrait:nil)
+                            self.sendScene(id,fullFrame,intent:intent)
                         } else {self.publishDirect([],model:"",issue:"完整取景帧读取失败")}
                     }
                 }
@@ -1438,6 +1506,9 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     }
     func renderOptions(_ result:[Option],forPlacement:Bool,reviewed:Bool){
         self.options = result
+        shotReason.text=result.first?.plan?.reason
+        shotReason.isHidden=result.first?.plan?.subjectIds == nil
+        if selectedSubject?.userSelected==true && !forPlacement {reset.setTitle("取消点选",for:.normal)}
         // Continue measuring the chosen subject while the photographer compares thumbnails.
         if !forPlacement,let seed = selectedSubject {
             let generation = previewGeneration
@@ -1459,20 +1530,27 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
             let card = UIGraphicsImageRenderer(size:CGSize(width:78,height:78)).image { ctx in
                 UIColor(white:0.10,alpha:1).setFill()
                 ctx.fill(CGRect(x:0,y:0,width:78,height:78))
-                let height:CGFloat = forPlacement ? 60 : 78
-                let width = height*photo.size.width/photo.size.height
-                photo.draw(in:CGRect(x:(78-width)/2,y:0,width:width,height:height))
+                let scale=min(78/photo.size.width,(forPlacement ? 60:78)/photo.size.height)
+                let width=photo.size.width*scale,height=photo.size.height*scale
+                photo.draw(in:CGRect(x:(78-width)/2,y:(78-height)/2,width:width,height:height))
             }
             tile.setBackgroundImage(card,for:.normal)
-            let score = Int(((item.score+1)*50).rounded())
+            let score = item.score.map { "\(Int((($0+1)*50).rounded())) 分" } ?? "未评分"
             tile.titleLabel?.numberOfLines = 2
             tile.titleLabel?.textAlignment = .center
             tile.titleLabel?.adjustsFontSizeToFitWidth = true
             tile.titleLabel?.minimumScaleFactor = 0.75
             let aiScore = item.plan?.score.map { "\(Int($0.rounded()))分" }
-            let detail = item.estimated ? "示意" : (aiScore ?? (reviewed ? "第 \(tile.tag+1) 名" : "\(score) 分"))
+            let detail = item.estimated ? "示意" : (aiScore ?? (reviewed ? "第 \(tile.tag+1) 名" : score))
             let lens = item.plan.map {"\($0.visual.anchors.filter(\.required).count)目标"} ?? (scout?.needsUltra(item.framing) == true ? "0.5×" : "1×")
             tile.setTitle(forPlacement ? "\(item.framing.title)\n\(lens)" : "\(item.framing.title)\n\(lens) · \(detail)",for:.normal)
+            if let plan=item.plan,plan.subjectIds != nil {
+                let name="拍"+plan.visual.anchors.map(\.label).joined(separator:"和")
+                let style=item.estimated ? "机位参考":plan.title
+                tile.setTitle(name+"\n"+style+" · "+score,for:.normal)
+                tile.accessibilityLabel=name+" · "+style+" · 预览美学 "+score
+                tile.accessibilityHint=plan.reason
+            } else {tile.accessibilityLabel=nil;tile.accessibilityHint=nil}
         }
         self.positionPreview()
     }
@@ -1482,10 +1560,11 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         preview.videoGravity = .resizeAspect
         frame.layer.addSublayer(preview)
         frame.addGestureRecognizer(UITapGestureRecognizer(target:self,action:#selector(selectSubject(_:))))
+        frame.addGestureRecognizer(UIPinchGestureRecognizer(target:self,action:#selector(pinchZoom(_:))))
         for v in [frame,status,shutter,level] { view.addSubview(v) }
         configureStrip()
         setupPlacement()
-        configureExpansion()
+        configureCameraControls()
         setupDirect()
         review.setTitle("AI 复评",for:.normal)
         review.titleLabel?.font = .boldSystemFont(ofSize:14)
@@ -1505,6 +1584,13 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         referenceThumbnail.accessibilityLabel = "目标构图参考"
         referenceThumbnail.accessibilityIdentifier = "referenceThumbnail"
         view.addSubview(referenceThumbnail)
+        shotReason.font = .systemFont(ofSize:13,weight:.medium)
+        shotReason.textColor = .white
+        shotReason.backgroundColor = UIColor.black.withAlphaComponent(0.64)
+        shotReason.numberOfLines=2;shotReason.textAlignment = .center;shotReason.isHidden=true
+        shotReason.layer.cornerRadius=8;shotReason.clipsToBounds=true
+        shotReason.accessibilityIdentifier="compositionReason"
+        view.addSubview(shotReason)
         level.accessibilityIdentifier = "suggestion"
         level.font = .systemFont(ofSize:13,weight:.medium)
         level.textAlignment = .center
@@ -1555,16 +1641,14 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         composeButton.frame = CGRect(x:frame.frame.minX+10,y:frame.frame.minY+10,width:80,height:40)
         compareButton.frame = CGRect(x:frame.frame.minX+10,y:frame.frame.minY+10,width:80,height:40)
         referenceThumbnail.frame = CGRect(x:frame.frame.maxX-67,y:frame.frame.minY+10,width:57,height:76)
+        shotReason.frame=CGRect(x:frame.frame.minX+12,y:frame.frame.minY+90,width:w-24,height:38)
         review.frame = CGRect(x:frame.frame.maxX-96,y:frame.frame.minY+10,width:86,height:40)
         strip.frame = CGRect(x:r.midX-stripWidth/2,y:frame.frame.maxY+7,width:stripWidth,height:66)
         level.frame = CGRect(x:r.midX-112,y:frame.frame.maxY-54,width:224,height:36)
         status.frame = CGRect(x:0,y:frame.frame.minY-48,width:r.width,height:46)
-        let left = r.midX - r.width*0.33
-        expand.center = CGPoint(x:left,y:frame.frame.maxY+129)
-        expandLabel.frame = CGRect(x:left-42,y:frame.frame.maxY+90,width:84,height:20)
         let right = r.midX + r.width*0.33
-        aiSwitch.center = CGPoint(x:right,y:expand.center.y)
-        aiLabel.frame = CGRect(x:right-42,y:expandLabel.frame.minY,width:84,height:20)
+        aiSwitch.center = CGPoint(x:right,y:frame.frame.maxY+129)
+        aiLabel.frame = CGRect(x:right-42,y:frame.frame.maxY+90,width:84,height:20)
         lensLabel.frame = CGRect(x:r.midX-46,y:frame.frame.minY+15,width:92,height:30)
         shutter.frame = CGRect(x:r.midX-34,y:frame.frame.maxY+84,width:68,height:68)
     }
@@ -1597,7 +1681,6 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         }
     }
     @objc func stop() {
-        composeVendor = nil
         stopReview()
         revision += 1
         queue.async { self.pending = nil }
@@ -1630,8 +1713,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         if !prepare(cam,zoom:1) {show("自动调整受限 · 可按当前画面拍摄")}
         let supportsWide = AVCaptureDevice.default(.builtInUltraWideCamera,for:.video,position:.back) != nil
         DispatchQueue.main.async {
-            self.expand.isEnabled = supportsWide
-            if !supportsWide {self.expand.isOn = false;self.expandLabel.text = "无超广角"}
+            self.supportsUltraWide = supportsWide
         }
         if video.availableVideoPixelFormatTypes.contains(kCVPixelFormatType_420YpCbCr8BiPlanarFullRange) {
             video.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String:kCVPixelFormatType_420YpCbCr8BiPlanarFullRange]
@@ -1722,7 +1804,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                     bodies:bodies,pets:pets,tap:prior == nil ? touch:nil,prior:prior)
                 return hit.map {SubjectSeed(feature:$0,scout:scout,userSelected:prior?.userSelected ?? (touch != nil))}
             }()
-            let boxes = activeTracker?.update(light:light,pose:pose,faces:people,bodies:bodies,pets:pets) ?? [:]
+            let boxes = activeTracker?.update(light:light,pose:pose,faces:people,bodies:bodies,pets:pets,image:CIImage(cvPixelBuffer:pixels)) ?? [:]
             let livePortrait:PortraitReading? = {
                 guard let plan = activeTracker?.plan,plan.composition == "thirds",
                       let a = plan.visual.anchors.first,a.kind == .person || a.kind == .face,
@@ -1764,6 +1846,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     }
 
     func consume(_ frame:Observation,pixels:CVPixelBuffer,now:Double) {
+        lastCompositionFrame=(frame,now)
         let faces = frame.faces
         let union = faces.reduce(CGRect.null){$0.union($1)}
         let person = livePlacement.flatMap{subjectLock.select(frame.bodies,target:$0.box)}

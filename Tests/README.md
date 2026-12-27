@@ -5,6 +5,8 @@
 - **只测点击识别单个主体**：`./Tests/run.sh --tap`。在[7 张真实照片上做 8 次独立点击](Subject/Tap/main.swift)，包括在同一张图分别点红车、灰车。每次只输入图片和归一化点击坐标，检查首次返回的类别、白框是否包含点击点，以及与人工标注框的交并比（IoU）。宠物和人物阈值为 0.80，普通物体沿用物体专项的 0.50；普通物体识别的是实例框，没有车型或品名输出。此入口不运行自动选主体、构图、追踪或 UI。
 - **点选 → 推荐 → 按提示拍摄**：`./Tests/run.sh --tap-shot /tmp/aim-tap-shots`，使用空的输出目录。对 10 张照片的 12 个点击走实际主体重识别、本地候选评分、第一推荐、跟踪器和就绪判断；另测纯色与空白天空两次点击。每张从真实像素重新检测，测试标注只用于验收。非原景从横向约 8% 偏移开始，每步只执行引导发出的方向；原景只检查静止就绪。输入是平面照片，镜头模型为 1× 主摄、连续质量倍率上限 1.6、另有 2× 档，不替代真机换镜、视差或快门成像测试。
 - [打开本轮原片与模拟成片偏好盲评](Subject/Tap/REVIEW.html) · [逐例机器测量](Subject/Tap/metrics.json)。先判断左、右或平局，再揭晓原图、修改前后首选与模拟成片。无改善可投平局，不能把 Vision 分当作人类投票。重新打包：`python3 Tests/Subject/Tap/review.py /tmp/aim-tap-shots /tmp/review.html`，可另传同口径的旧版结果目录。报告不联网。
+- **点选后逐模式实测（含强选）**：`./Tests/run.sh --tap-modes /tmp/aim-tap-modes`。每次使用空目录。9 种具名构图及「主体取景」「原景」按界面前三、强选已有候选、指定参考框分开统计。查看[逐模式结果与逐图对照](Subject/Modes/REPORT.html)、[验收口径](Subject/Modes/README.md)或[原始数据](Subject/Modes/results.json)。
+- **点选后由 OpenAI 独立推荐**：[真实模型结果与逐图报告](Subject/AI/REPORT.html)、[回放说明](Subject/AI/README.md)。已有回包可以离线复验；只有显式运行发送命令才会上传照片并产生 API 费用。
 - `./Tests/run.sh --subject` 运行[单主体选择、定位与追踪检查](Subject/README.md)。
 - `./Tests/run.sh --discovery` 运行[摄影发现专项](Discovery/README.md)，对照原图、本地候选与实验区域，打开[可视报告](Discovery/REPORT.html)。
 - `./Tests/run.sh --special` 运行[真实图片与视频专项用例](Special/README.md)，查看[逐项报告](Special/REPORT.md)。独立运行，未达标会返回非零。

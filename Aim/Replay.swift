@@ -112,14 +112,12 @@ extension Camera {
         composeButton.addTarget(self,action:#selector(replayStep),for:.touchUpInside)
         composeButton.setTitle("模拟转动",for:.normal)
         placeButton.isHidden = true
-        expand.isEnabled = false
-        expand.isOn = true
         resetReplay()
     }
     func replaySubject(_ point:CGPoint? = nil) {
         let body = replay.body
         let box = point.map{GuideFrames.centered($0,body.size)} ?? body
-        showSubject(SubjectSeed(feature:.init(kind:.person,box:box,label:"人物"),scout:replay.scout))
+        showSubject(SubjectSeed(feature:.init(kind:.person,box:box,label:"人物"),scout:replay.scout,userSelected:point != nil))
         subjectUnavailable = false
         status.text = "白框是主体 · 点画面可更换"
     }
@@ -138,10 +136,27 @@ extension Camera {
         replaySubject()
         view.setNeedsLayout()
     }
-    func replayRecommend() {
+    func replayRecommend(_ mode:RecommendationMode) {
+        let lock=mode.seed(selectedSubject)
         resetReplay()
         let reference = replay.scout
         scout = reference
+        if mode.usesAI,let sample=ReplayCamera.pairedPlan() {
+            // Deterministic screen/selection fixture. Real Vision and provider
+            // nominations are tested separately on the photographed scenes.
+            let all=sample.visual.anchors
+            let subsets=mode == .discover ? [[all[0]],[all[1]],all]:[[all[0]]]
+            if let lock {showSubject(lock)}
+            let list=subsets.map{anchors -> Option in
+                var plan=PhotoPlan(id:anchors.map(\.id).joined(),title:anchors.count==2 ? "左右呼应":"主体取景",composition:"other",
+                                  reason:anchors.count==2 ? "让人物和右侧地标在街景中呼应":"保住所选主体，背景无需单独对齐",
+                                  score:nil,preview:sample.preview,visual:.init(anchors:anchors,relations:anchors.count==2 ? sample.visual.relations:[]),
+                                  geometry:sample.geometry,movement:nil)
+                plan.subjectIds=anchors.map(\.id)
+                return Option(framing:plan.framing,score:0,thumbnail:replayImage(replay.pixels),plan:plan)
+            }
+            publishDirect(list,model:"模拟响应");return
+        }
         if replay.simulatePair, let plan = ReplayCamera.pairedPlan() {
             publishDirect([Option(framing:plan.framing,score:90,thumbnail:replayImage(replay.pixels),plan:plan)],model:"模拟响应")
             return

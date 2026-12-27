@@ -77,6 +77,18 @@ if CommandLine.arguments.dropFirst().first == "--tap-shot" {
     try runShots()
     exit(0)
 }
+if CommandLine.arguments.dropFirst().first == "--tap-modes" {
+    try runModes()
+    exit(0)
+}
+if let flag = CommandLine.arguments.dropFirst().first,let ai = AIPhase(rawValue:flag) {
+    try AIStudy.run(ai)
+    exit(0)
+}
+if let flag=CommandLine.arguments.dropFirst().first,flag.hasPrefix("--discover-ai-") {
+    try DiscoveryStudy.run(flag)
+    exit(0)
+}
 
 var passed = 0
 for c in cases {

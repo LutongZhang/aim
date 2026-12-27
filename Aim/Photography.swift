@@ -5,13 +5,21 @@ import simd
 // The wire schema and the checked-in API contract share a single source.
 enum PhotoProtocol {
     static let prompt = """
-    Design 1-3 distinct travel photography plans, best first. Return plans only.
+    From ONE camera frame discover photographic subjects and propose 0-3 distinct photographs, best first.
+    Return a frame-local subjects table and plans. Reuse a supplied local ID for the same subject.
+    selection=locked: EVERY plan has subjectIds=["selected"], with its exact source box. Propose different views of that subject.
+    selection=auto: consider different protagonists before repeating one. You may nominate a visible subject not listed.
+    A compelling pair may have TWO subjectIds, only if both matter to the photograph: interaction, contrast or visual dialogue.
+    Never add a subject just because it is visible. A pair of nearby people is not automatically a group. No worthwhile subject: return empty arrays.
+    Each subjectId has exactly one whole-subject anchor of the same kind, in subjectIds order, with the matching subjectId.
+    Background is context, never required; use subjectId=null or omit it. Relations only between the two chosen subjects.
+    Use recognizable short Chinese subject labels (e.g. 红车、灰车). Explain the visible reason for each shot.
     Use Chinese titles (2-6 characters), short Chinese labels and reasons. Estimate a score or null.
     Coordinates are normalized, upright, origin top left and y down. preview x,y,size selects
-    a same-aspect crop inside the original (0.4...1). Preserve visible people, faces and feet.
-    Include a wider option. Use reference for viewpoint changes or explicit pitch.
-    Prefer 2-4 distinct trackable anchors when present. Put the primary required anchor first.
-    Match a person with the scenery, or foreground with a specific distant feature in a landscape.
+    a same-aspect crop inside the original (0.4...1). Keep the entire chosen subject, limbs, tails and breathing room.
+    For crop, derive ALL target coordinates from that SAME crop. Use feasible frame sizes from device context;
+    set preferredZoom=null for crop. Keep an original view when it is good. Do not repeat visually identical cards.
+    Prefer reproducible crops. Use reference only for a meaningful change of viewpoint or explicit pitch.
     sourceBox is the actual tight original x,y,width,height, never the desired location.
     For person use full visible body, face for a close portrait, group for multiple people together.
     Use animal for a visible cat or dog, including its visible tail in sourceBox and target. Use textured, visually distinct patches for landmarks, objects and regions. For horizon select
@@ -26,26 +34,16 @@ enum PhotoProtocol {
     """
     static func schema() throws -> [String:Any] {
         #if os(macOS)
-        let url = URL(fileURLWithPath:"Docs/Photography/v2/response.schema.json")
+        let url = URL(fileURLWithPath:"Docs/Photography/v3/response.schema.json")
         #else
         guard let url = Bundle.main.url(forResource:"response.schema",withExtension:"json") else {
             throw CocoaError(.fileNoSuchFile)
         }
         #endif
-        guard let doc = try JSONSerialization.jsonObject(with:Data(contentsOf:url)) as? [String:Any],
-              let props = doc["properties"] as? [String:Any],let plans = props["plans"],let defs = doc["$defs"] else {
+        guard let doc = try JSONSerialization.jsonObject(with:Data(contentsOf:url)) as? [String:Any] else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        // The app schema uses enum-only string constraints. Spell out their
-        // primitive type for the structured-output provider.
-        func typed(_ value:Any) -> Any {
-            if let array = value as? [Any] {return array.map(typed)}
-            guard var object = value as? [String:Any] else {return value}
-            if object["enum"] is [String] {object["type"] = "string"}
-            return object.mapValues(typed)
-        }
-        return ["type":"object","additionalProperties":false,"required":["plans"],
-                "properties":["plans":plans],"$defs":typed(defs)]
+        return doc
     }
 }
 
@@ -63,7 +61,11 @@ struct PhotoPlan: Decodable {
         let sourceBox:Region
         let target:Target
         let required:Bool
+        var subjectId:String? = nil
         var species:String? = nil
+        // Local measurement relative to the silhouette; never supplied by a provider.
+        var trackingRegion:CGRect? = nil
+        private enum CodingKeys:String,CodingKey {case id,label,kind,sourceBox,target,required,species,subjectId}
         var human:Bool {kind == .face || kind == .person || kind == .group}
     }
     struct Relation:Decodable {
@@ -90,6 +92,7 @@ struct PhotoPlan: Decodable {
     let visual:Visual
     let geometry:Geometry
     let movement:Movement?
+    var subjectIds:[String]? = nil
     var framing:Framing {Framing(title:title,rect:CGRect(x:preview.x,y:preview.y,width:preview.size,height:preview.size))}
     var needsBodies:Bool {visual.anchors.contains{$0.kind == .person || $0.kind == .group}}
 
@@ -179,6 +182,11 @@ extension ShotPlan {
 // Pose gives a search prior only. Weak or ambiguous observations never count.
 private struct Patch {
     let values:[Double]
+    let region:CGRect
+    let silhouetteValues:[Double]?
+    private static func subrect(_ r:CGRect,in b:CGRect) -> CGRect {
+        CGRect(x:b.minX+r.minX*b.width,y:b.minY+r.minY*b.height,width:r.width*b.width,height:r.height*b.height)
+    }
     static func samples(_ image:[UInt8],_ r:CGRect) -> [Double]? {
         let w = SceneGrid.w,h = SceneGrid.h
         guard image.count == w*h,Framing.full.rect.contains(r),r.width >= 0.04,r.height >= 0.03 else {return nil}
@@ -204,13 +212,26 @@ private struct Patch {
         for i in a.indices {a[i] *= factor}
         return a
     }
-    init?(_ image:[UInt8],_ box:CGRect) {
-        guard let a = Self.samples(image,box) else {return nil}
+    init?(_ image:[UInt8],_ box:CGRect,region:CGRect? = nil) {
+        self.region = region ?? Framing.full.rect
+        guard let a = Self.samples(image,Self.subrect(self.region,in:box)) else {return nil}
         values = a
+        silhouetteValues = region == nil ? nil : Self.samples(image,box)
+        if region != nil && silhouetteValues == nil {return nil}
     }
-    func locate(_ image:[UInt8],near prediction:CGRect,previous:CGRect?) -> CGRect? {
+    private func outline(for core:CGRect) -> CGRect {
+        if region == Framing.full.rect {return core}
+        let w = core.width/region.width,h = core.height/region.height
+        return CGRect(x:core.minX-region.minX*w,y:core.minY-region.minY*h,width:w,height:h)
+    }
+    func identityScore(_ light:[UInt8],box:CGRect)->Double? {
+        guard let sample=Self.samples(light,Self.subrect(region,in:box)) else {return nil}
+        return zip(values,sample).reduce(0){$0+$1.0*$1.1}
+    }
+    func locate(_ image:[UInt8],near silhouette:CGRect,previous:CGRect?) -> CGRect? {
         var candidates:[(CGFloat,CGRect)] = []
-        let prior = previous ?? prediction
+        let prediction = Self.subrect(region,in:silhouette)
+        let prior = previous.map{Self.subrect(region,in:$0)} ?? prediction
         func search(_ center:CGRect, radius:Int, step:CGFloat, scales:[CGFloat]) {
             for s in scales {
                 let size = CGSize(width:prediction.width*s,height:prediction.height*s)
@@ -223,6 +244,14 @@ private struct Patch {
                         var corr = 0.0
                         for k in values.indices {corr += values[k]*sample[k]}
                         if corr < 0.65 {continue}
+                        // The distinctive part establishes identity. Check the
+                        // full silhouette too before extrapolating its size.
+                        if let silhouetteValues {
+                            guard let outer = Self.samples(image,outline(for:box)) else {continue}
+                            var full = 0.0
+                            for k in outer.indices {full += outer[k]*silhouetteValues[k]}
+                            corr = (corr+full)/2
+                        }
                         let cost = hypot(p.x-prediction.midX,p.y-prediction.midY) +
                             hypot(p.x-prior.midX,p.y-prior.midY)
                         candidates.append((CGFloat(corr)-cost*0.6-abs(1-s)*0.12,box))
@@ -239,12 +268,16 @@ private struct Patch {
         } else {search(prediction,radius:3,step:2,scales:[1])}
         if hypot(prior.midX-prediction.midX,prior.midY-prediction.midY) > 0.02 {search(prior,radius:2,step:2,scales:[1])}
         guard let coarse = candidates.max(by:{$0.0 < $1.0}) else {return nil}
-        search(coarse.1,radius:1,step:1,scales:[0.85,1,1.15])
+        search(coarse.1,radius:1,step:1,scales:silhouetteValues == nil ? [0.85,1,1.15]:[0.85,0.925,1,1.075,1.15])
+        if let local = candidates.max(by:{$0.0 < $1.0}),local.0 < 0.71 {
+            // A narrow edge may fall between two luma samples after a pan.
+            search(local.1,radius:2,step:0.5,scales:[0.95,1,1.05])
+        }
         guard let best = candidates.max(by:{$0.0 < $1.0}),best.0 >= 0.71 else {return nil}
         for (score,box) in candidates where best.0-score < 0.035 {
             if hypot(box.midX-best.1.midX,box.midY-best.1.midY) > 0.055 {return nil}
         }
-        return best.1
+        return outline(for:best.1)
     }
 }
 
@@ -255,24 +288,47 @@ final class AnchorTracker {
     private var patches:[String:Patch] = [:]
     private var previous:[String:CGRect] = [:]
     private var previousCore:[String:CGRect] = [:]
+    private let peers:[PhotoPlan.Anchor]
+    private var identities:[String:Patch]=[:]
     init(plan:PhotoPlan,shot:ShotPlan) {
         self.plan = plan; self.shot = shot
+        let subjects=plan.visual.anchors.filter(\.required)
+        peers=plan.subjectIds?.count==2 && subjects.count==2 &&
+            (subjects[0].kind==subjects[1].kind || subjects.allSatisfy(\.human)) ? subjects:[]
+        for a in peers {identities[a.id]=Patch(shot.reference.luma,a.sourceBox.rect,region:a.trackingRegion)}
         for a in plan.visual.anchors where !a.human && a.kind != .animal {
-            patches[a.id] = Patch(shot.reference.luma,a.sourceBox.rect)
+            patches[a.id] = Patch(shot.reference.luma,a.sourceBox.rect,region:a.trackingRegion)
         }
     }
-    func update(light:[UInt8],pose:simd_quatd?,faces:[CGRect],bodies:[CGRect],pets:[PetDetection] = []) -> [String:CGRect] {
+    func update(light:[UInt8],pose:simd_quatd?,faces:[CGRect],bodies:[CGRect],pets:[PetDetection] = [],image:CIImage? = nil) -> [String:CGRect] {
         var result:[String:CGRect] = [:]
         var edges:[(cost:CGFloat,id:String,key:String,box:CGRect,reference:CGRect)] = []
+        func identified(_ a:PhotoPlan.Anchor,_ b:CGRect)->Bool {
+            guard let peer=peers.first(where:{$0.id != a.id}) else {return true}
+            guard let own=identities[a.id]?.identityScore(light,box:b),own>=0.65,
+                  let other=identities[peer.id]?.identityScore(light,box:b) else {return false}
+            return own-other>=0.035
+        }
+        var people = bodies
+        if let a = plan.visual.anchors.first,a.kind == .person,let image,
+           let expected = shot.projected(a.sourceBox.rect,pose:pose),expected.height < 0.16 {
+            let ref = previous[a.id] ?? expected
+            if !people.contains(where:{$0.intersects(ref) && $0.height < 2*ref.height}) {
+                for b in HumanDetection.focused(image,near:CGPoint(x:ref.midX,y:ref.midY),following:true)
+                    where !people.contains(where:{$0.contains(CGPoint(x:b.midX,y:b.midY)) && $0.height < 2*b.height}) {
+                    people.append(b)
+                }
+            }
+        }
         for a in plan.visual.anchors {
             guard let expected = shot.projected(a.sourceBox.rect,pose:pose) else {continue}
             if !a.human && a.kind != .animal {
-                if let box = patches[a.id]?.locate(light,near:expected,previous:previous[a.id]) {
+                if let box = patches[a.id]?.locate(light,near:expected,previous:previous[a.id]),identified(a,box) {
                     result[a.id] = box
                 }
                 continue
             }
-            var boxes = a.kind == .face ? faces : bodies
+            var boxes = a.kind == .face ? faces : people
             if a.kind == .animal {boxes = pets.map(\.box)}
             if a.kind == .group {
                 boxes = boxes.filter { $0.intersects(expected.insetBy(dx:-0.08,dy:-0.08)) }
@@ -281,6 +337,7 @@ final class AnchorTracker {
             }
             let firstEdge = edges.count
             for (index,b) in boxes.enumerated() {
+                guard identified(a,b) else {continue}
                 if a.kind == .animal, let species = a.species,pets[index].species != species {continue}
                 let core = a.kind == .animal ? (pets[index].detectorBox ?? b) : b
                 let maxDistance:CGFloat = a.kind == .animal ? 0.18:(previous[a.id] == nil ? 0.31:0.20)
@@ -317,6 +374,12 @@ final class AnchorTracker {
                 previousCore[edge.id] = edge.reference
             }
         }
+        if peers.count==2,let x=result[peers[0].id],let y=result[peers[1].id] {
+            let i=x.intersection(y)
+            if !i.isNull && i.width*i.height>0.55*min(x.width*x.height,y.width*y.height) {
+                for a in peers {result.removeValue(forKey:a.id);previousCore.removeValue(forKey:a.id)}
+            }
+        }
         previous = result
         return result
     }
@@ -347,7 +410,7 @@ struct MultiGuide {
         }
         if moved || turning {baseline = boxes}
         let stable = still.ready(light,time:time,rotating:turning || moved,delay:0.6)
-        var portraitHint:String?
+        var portraitHint:String?, portraitCorrection:Suggestion?
         var matches = plan.visual.anchors.map { a -> VisualMatch in
             let current = boxes[a.id], src = a.sourceBox.rect
             let h = a.target.height ?? current?.height ?? src.height
@@ -360,19 +423,27 @@ struct MultiGuide {
             let main = a.id == required.first?.id
             if main,let style,let portrait,let current {
                 if let live {
-                    let x:CGFloat = a.target.cx < 0.5 ? 1.0/3:2.0/3
+                    let crop = plan.framing.rect
+                    let specified = portrait.accepts(crop) && plan.preview.type == "crop"
+                    let x:CGFloat = specified ? (portrait.axis(style)-crop.minX)/crop.width : (a.target.cx < 0.5 ? 1.0/3:2.0/3)
+                    let y:CGFloat = specified ? portrait.eyes.map{($0.y-crop.minY)/crop.height} ?? 1.0/3 : 1.0/3
                     // Align the anatomical point, even when it is offset from the box center.
                     let dx = x-live.axis(style)
                     r.origin.x = current.midX+dx-size.width/2
                     if portrait.upper,let eyes = live.eyes {
-                        r.origin.y = current.midY+1.0/3-eyes.y-size.height/2
+                        r.origin.y = current.midY+y-eyes.y-size.height/2
                     }
                     if portrait.upper && live.eyes == nil {portraitHint = "暂未看清眼睛"}
                     else if !portrait.upper && live.upper {portraitHint = "请把全身拍进画面"}
                     else if current.minY < 0.025 {portraitHint = "头顶多留一点空间"}
                     else if !portrait.upper && max(current.maxY,live.feetY ?? 0) > 0.975 {portraitHint = "脚下多留一点空间"}
                     else if abs(dx) > 0.04 {portraitHint = style == .close ? "让眼睛靠近竖线":"让身体中轴靠近竖线"}
-                    else if portrait.upper,let eyes = live.eyes,abs(eyes.y-1.0/3) > 0.04 {portraitHint = "让眼睛靠近上三分线"}
+                    else if portrait.upper,let eyes = live.eyes,abs(eyes.y-y) > 0.04 {portraitHint = "让眼睛靠近上三分线"}
+                    if !portrait.upper {
+                        let head = current.minY < 0.025, feet = max(current.maxY,live.feetY ?? 0) > 0.975
+                        if head && feet {portraitCorrection = Suggestion(action:"scale",direction:"farther")}
+                        else if head || feet {portraitCorrection = Suggestion(action:"tilt",direction:feet ? "down":"up")}
+                    }
                 } else {portraitHint = "正在确认人像位置"}
             }
             let pair = GuideFrames(current:current,target:r,sightLine:false)
@@ -410,15 +481,36 @@ struct MultiGuide {
         // Before alignment a translation of the same scene can look like a
         // different background. Use a measured primary only to register the
         // images; keep the original scene test for the final ready decision.
+        var backgroundCorrection:Suggestion?
         if evidence != .similar,pose == nil || shot.reference.pose == nil,
-           let m = unsatisfied,m.anchorId == primary,let b = m.currentBox?.rect,
+           let m = matches.first(where:{$0.anchorId == primary}),let b = m.currentBox?.rect,
            let a = required.first,let predicted = shot.projected(a.sourceBox.rect,pose:nil) {
             let delta = CGPoint(x:predicted.midX-b.midX,y:predicted.midY-b.midY)
             if max(abs(delta.x),abs(delta.y)) <= 0.20 {
-                evidence = shot.verifyScene(light,pose:nil,excluding:mask,registration:delta)
+                if unsatisfied?.anchorId == primary {
+                    evidence = shot.verifyScene(light,pose:nil,excluding:mask,registration:delta)
+                }
+                if evidence != .similar && plan.preview.type == "crop" {
+                    // Detector center jitter changes the inferred offset. Check
+                    // the background itself within one position tolerance.
+                    var best:(Double,CGPoint)?
+                    for dx:CGFloat in [-0.04,-0.02,0,0.02,0.04] {for dy:CGFloat in [-0.04,-0.02,0,0.02,0.04] {
+                        let offset = CGPoint(x:delta.x+dx,y:delta.y+dy)
+                        if let score = shot.sceneCorrelation(light,pose:nil,excluding:mask,registration:offset),
+                           score > (best?.0 ?? 0.70) {best = (score,offset)}
+                    }}
+                    if let (_,offset) = best {
+                        if unsatisfied != nil {evidence = .similar}
+                        else if max(abs(offset.x),abs(offset.y)) > 0.02 {
+                            backgroundCorrection = abs(offset.x)>abs(offset.y)
+                                ? Suggestion(action:"pan",direction:offset.x<0 ? "right":"left")
+                                : Suggestion(action:"tilt",direction:offset.y<0 ? "down":"up")
+                        }
+                    }
+                }
             }
         }
-        if evidence == .different {return output(.replan)}
+        if evidence == .different && backgroundCorrection == nil {return output(.replan)}
         if let missing,active == missing.id {return output(.lost,nil,"暂未找到"+String(missing.label.prefix(10)))}
         if let p = plan.geometry.roll {
             guard let roll = angles?.roll else {return output(.evaluating,nil,"无法确认水平角")}
@@ -460,10 +552,11 @@ struct MultiGuide {
                 if portraitHint == "暂未看清眼睛" || portraitHint == "正在确认人像位置" {
                     return output(.evaluating,nil,portraitHint)
                 }
-                return output(.aligning,suggestion,portraitHint)
+                return output(.aligning,portraitCorrection ?? suggestion,portraitHint)
             }
             return output(.aligning,suggestion)
         }
+        if let backgroundCorrection {return output(.aligning,backgroundCorrection,"主体已对齐 · 微调背景取景")}
         guard cameraReady,evidence == .similar else {return output(.evaluating)}
         return output(.ready)
     }
@@ -472,6 +565,47 @@ struct MultiGuide {
 import Vision
 
 enum HumanDetection {
+    // Magnify the actual pixels around a click (or an existing small person).
+    // A cropped limb or a bystander at the crop boundary is not a full body.
+    static func focused(_ image:CIImage,near p:CGPoint,following:Bool = false) -> [CGRect] {
+        let extent = image.extent
+        guard extent.width.isFinite,extent.height.isFinite,!extent.isEmpty else {return []}
+        var previous:[(box:CGRect,confidence:Float)] = []
+        for side:CGFloat in (following ? [0.24,0.32,0.18]:[0.24,0.18]) {
+            let seen = focused(image,near:p,side:side)
+            let strong = seen.filter{$0.confidence >= 0.65}
+            if !strong.isEmpty {return strong.map(\.box)}
+            // For a known person two independent crops may corroborate an
+            // otherwise marginal full-body detection after the camera moves.
+            if following,seen.count == 1,let b = seen.first {
+                let matches = previous.filter { a in
+                    let r = a.box.intersection(b.box)
+                    let i = r.isNull ? 0:r.width*r.height
+                    return i >= 0.70*(a.box.width*a.box.height+b.box.width*b.box.height-i)
+                }
+                if matches.count == 1 {return [b.confidence >= matches[0].confidence ? b.box:matches[0].box]}
+            }
+            previous += seen
+        }
+        return []
+    }
+    private static func focused(_ image:CIImage,near p:CGPoint,side:CGFloat) -> [(box:CGRect,confidence:Float)] {
+        let extent = image.extent
+        let roi = CGRect(x:min(1-side,max(0,p.x-side/2)),y:min(1-side,max(0,p.y-side/2)),width:side,height:side)
+        let bounds = Framing(title:"",rect:roi).photoRect(extent)
+        let local = image.cropped(to:bounds).transformed(by:.init(translationX:-bounds.minX,y:-bounds.minY))
+        let request = VNDetectHumanRectanglesRequest()
+        request.upperBodyOnly = false
+        try? VNImageRequestHandler(ciImage:local).perform([request])
+        return (request.results ?? []).compactMap { obs in
+            let b = obs.boundingBox
+            guard obs.confidence >= 0.55,b.minX>0.02,b.minY>0.02,b.maxX<0.98,b.maxY<0.98,b.height<0.65 else {return nil}
+            let r = CGRect(x:(bounds.minX-extent.minX+b.minX*bounds.width)/extent.width,
+                          y:(extent.maxY-bounds.maxY+(1-b.maxY)*bounds.height)/extent.height,
+                          width:b.width*bounds.width/extent.width,height:b.height*bounds.height/extent.height)
+            return (r,obs.confidence)
+        }
+    }
     // Vision reports human rectangles in full-image coordinates even for an ROI.
     static func boxes(_ primary:VNDetectHumanRectanglesRequest, handler:VNImageRequestHandler,
                       threshold:Float = 0.55, search:Bool = true) -> [CGRect] {
@@ -623,6 +757,7 @@ struct LocalScene {
         let box:CGRect
         let label:String
         var species:String? = nil
+        var trackingRegion:CGRect? = nil
     }
     let primary:Feature
     let background:[Feature]
@@ -689,7 +824,7 @@ struct LocalScene {
                 sourceBox:.init(x:b.minX,y:b.minY,width:b.width,height:b.height),
                 target:.init(cx:(b.midX-r.minX)/r.width,cy:(b.midY-r.minY)/r.height,
                              height:f.kind == .region ? nil:b.height/r.height),
-                required:required,species:f.species)
+                required:required,species:f.species,trackingRegion:f.trackingRegion)
         }
         var anchors = [anchor(primary,"main",required:true)]
         if let second = background.first(where:{r.insetBy(dx:0.01,dy:0.01).contains($0.box)}) {
@@ -715,6 +850,7 @@ extension LocalScene {
     }
     func ranked(snapshot:CGImage, ci:CIContext, grid:SceneGrid, body:CGRect?, marks:[CGRect],
                 portrait:PortraitReading?, scout:Scout, tapped:Bool,
+                inspectCandidates:(([Framing],[Choice])->Void)? = nil,
                 availableSide:(Framing)->CGFloat = {$0.rect.width}) -> (best:[Choice], pool:[Choice]) {
         let input = CIImage(cgImage:snapshot)
         let b = primary.box
@@ -793,6 +929,7 @@ extension LocalScene {
         for item in ordered where pool.count < 6 && !pool.contains(where:{$0.framing.similar(to:item.framing)}) {
             pool.append(item)
         }
+        inspectCandidates?(proposals,ordered)
         return (best,pool)
     }
 }
@@ -818,7 +955,11 @@ struct SubjectSeed {
                 min(b.width,r.width) > max(b.width,r.width)*0.5 &&
                 hypot(b.midX-r.midX,b.midY-r.midY) < min(0.17,max(0.06,r.height*0.55))
         }
-        if matches.count == 1 {return matches[0]}
+        if matches.count == 1 {
+            var hit = matches[0]
+            hit.trackingRegion = feature.trackingRegion
+            return hit
+        }
         if feature.kind == .person && matches.count>1 {
             func iou(_ f:Feature) -> CGFloat {
                 let i = f.box.intersection(r),v = i.isNull ? 0:i.width*i.height
@@ -828,9 +969,9 @@ struct SubjectSeed {
             if iou(byOverlap[0])>0.60 && iou(byOverlap[0])-iou(byOverlap[1])>0.20 {return byOverlap[0]}
         }
         guard feature.kind == .object || feature.kind == .region,
-              let b = Patch(scout.luma,feature.box)?.locate(frame.luma,near:r,previous:nil)
+              let b = Patch(scout.luma,feature.box,region:feature.trackingRegion)?.locate(frame.luma,near:r,previous:nil)
         else {return nil}
-        return Feature(kind:feature.kind,box:b,label:feature.label)
+        return Feature(kind:feature.kind,box:b,label:feature.label,trackingRegion:feature.trackingRegion)
     }
 
     static func detect(_ image:CIImage,frame:Scout,faces:[CGRect],bodies:[CGRect],pets:[PetDetection],
@@ -840,7 +981,12 @@ struct SubjectSeed {
         let portraits = faces.map {Feature(kind:.face,box:$0,label:"人脸")}
         let known = humans + animals + portraits
         if let prior,prior.feature.kind != .object && prior.feature.kind != .region {
-            guard let hit = prior.follow(in:frame,candidates:known) else {return nil}
+            var match = prior.follow(in:frame,candidates:known)
+            if match == nil,prior.userSelected,prior.feature.kind == .person,let r = prior.prediction(in:frame),r.height < 0.16 {
+                let local = HumanDetection.focused(image,near:CGPoint(x:r.midX,y:r.midY),following:true)
+                match = prior.follow(in:frame,candidates:local.map{Feature(kind:.person,box:$0,label:"人物")})
+            }
+            guard let hit = match else {return nil}
             if prior.userSelected,hit.kind == .person,bodies.count > 1 {
                 return personOutline(image,hit:hit,tap:CGPoint(x:hit.box.midX,y:hit.box.midY),others:bodies)
             }
@@ -913,8 +1059,10 @@ struct SubjectSeed {
                 return best
             }
         }
-        if prior == nil,let tap,let b = corroboratedObject(image,frame:frame,tap:tap) {
-            return Feature(kind:.object,box:b,label:"点选物体")
+        if prior == nil,let tap {
+            let people = HumanDetection.focused(image,near:tap).filter{$0.contains(tap)}
+            if people.count == 1 {return Feature(kind:.person,box:people[0],label:"人物")}
+            if let hit = corroboratedObject(image,frame:frame,tap:tap) {return hit}
         }
         return prior?.follow(in:frame,candidates:[])
     }
@@ -922,7 +1070,7 @@ struct SubjectSeed {
     // Cluttered scenes can have no foreground instance. Don't turn a tap into
     // a fixed-size texture patch: require two independently evaluated windows
     // to agree on an object, then validate that its appearance is trackable.
-    private static func corroboratedObject(_ image:CIImage,frame:Scout,tap:CGPoint) -> CGRect? {
+    private static func corroboratedObject(_ image:CIImage,frame:Scout,tap:CGPoint) -> Feature? {
         var previous = [(box:CGRect,whole:Bool)]()
         for side:CGFloat in [0.50,0.40,0.32] {
             let roi = CGRect(x:min(1-side,max(0,tap.x-side/2)),y:min(1-side,max(0,tap.y-side/2)),width:side,height:side)
@@ -946,7 +1094,27 @@ struct SubjectSeed {
             }}
             if matched.count == 1,let b = matched.first,let patch = Patch(frame.luma,b),
                patch.locate(frame.luma,near:b,previous:nil) != nil {
-                return b
+                // Saliency often isolates the most conspicuous part (a hull or
+                // a roof). Prefer the enclosing instance at the tapped pixel
+                // when it ends inside the crop and agrees with the salient core.
+                for side:CGFloat in [0.72,0.36] {
+                    let roi = CGRect(x:min(1-side,max(0,tap.x-side/2)),y:min(1-side,max(0,tap.y-side/2)),width:side,height:side)
+                    let crop = image.cropped(to:Framing(title:"",rect:roi).photoRect(image.extent))
+                    let req = VNGenerateForegroundInstanceMaskRequest()
+                    try? VNImageRequestHandler(ciImage:crop.transformed(by:.init(translationX:-crop.extent.minX,y:-crop.extent.minY))).perform([req])
+                    if let mask = req.results?.first?.instanceMask,let outline = rectangles(mask,in:roi,tap:tap).first,
+                       areaOfOverlap(b,outline) >= 0.80*b.width*b.height,
+                       outline.width*outline.height > b.width*b.height,
+                       outline.width*outline.height <= 5*b.width*b.height {
+                        let core = b.intersection(outline)
+                        let unit = CGRect(x:(core.minX-outline.minX)/outline.width,y:(core.minY-outline.minY)/outline.height,
+                                          width:core.width/outline.width,height:core.height/outline.height)
+                        if let p = Patch(frame.luma,outline,region:unit),p.locate(frame.luma,near:outline,previous:nil) != nil {
+                            return Feature(kind:.object,box:outline,label:"点选物体",trackingRegion:unit)
+                        }
+                    }
+                }
+                return Feature(kind:.object,box:b,label:"点选物体")
             }
             previous.append(contentsOf:boxes)
         }
@@ -968,7 +1136,9 @@ struct SubjectSeed {
                     // A clipped observation may confirm the instance, but
                     // its artificial ROI edge must never trim the output.
                     let r = best.whole ? fg.intersection(best.box):fg
-                    if r.contains(tap),let p = Patch(frame.luma,r),p.locate(frame.luma,near:r,previous:nil) != nil {return r}
+                    if r.contains(tap),let p = Patch(frame.luma,r),p.locate(frame.luma,near:r,previous:nil) != nil {
+                        return Feature(kind:.object,box:r,label:"点选物体")
+                    }
                 }
             }
         }
@@ -1066,7 +1236,7 @@ extension PhotoPlan {
         }
         let locked = Anchor(id:first.id,label:first.label,kind:subject.kind,
             sourceBox:Region(x:b.minX,y:b.minY,width:b.width,height:b.height),
-            target:target,required:true,species:subject.species)
+            target:target,required:true,species:subject.species,trackingRegion:subject.trackingRegion)
         let result = PhotoPlan(id:id,title:title,composition:composition,reason:reason,score:score,
             preview:preview,visual:Visual(anchors:[locked]+visual.anchors.dropFirst(),relations:visual.relations),
             geometry:geometry,movement:movement)

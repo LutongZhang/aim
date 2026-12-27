@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+CC0000000000000000000001 = {isa = PBXBuildFile; fileRef = CC0000000000000000000002; };
 BB0000000000000000000001 = {isa = PBXBuildFile; fileRef = BB0000000000000000000002; };
 BB0000000000000000000003 = {isa = PBXBuildFile; fileRef = BB0000000000000000000004; };
 BB0000000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (BB0000000000000000000003,); runOnlyForDeploymentPostprocessing = 0; };
@@ -17,8 +18,9 @@ AA0000000000000000000005 = {isa = PBXBuildFile; fileRef = AA00000000000000000000
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+CC0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Composition.swift; sourceTree = "<group>"; };
 BB0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Photography.swift; sourceTree = "<group>"; };
-BB0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.json; path = Docs/Photography/v2/response.schema.json; sourceTree = "<group>"; };
+BB0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.json; path = Docs/Photography/v3/response.schema.json; sourceTree = "<group>"; };
 		000000000000000000000008 /* Aim/Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Camera.swift; sourceTree = "<group>"; };
 		000000000000000000000009 /* Aim/Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Guide.swift; sourceTree = "<group>"; };
 		00000000000000000000000A /* Aim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Aim.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -31,6 +33,7 @@ AA0000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.c
 		000000000000000000000003 = {
 			isa = PBXGroup;
 			children = (
+CC0000000000000000000002,
 BB0000000000000000000002,
 BB0000000000000000000004,
 AA0000000000000000000002,
@@ -102,6 +105,7 @@ AA0000000000000000000001,
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+CC0000000000000000000001,
 AA0000000000000000000004,
 				00000000000000000000000F /* Aim/Camera.swift in Sources */,
 				000000000000000000000010 /* Aim/Guide.swift in Sources */,
