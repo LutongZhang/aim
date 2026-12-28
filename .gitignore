@@ -1,0 +1,22 @@
+# macOS and Xcode user settings
+.DS_Store
+xcuserdata/
+*.xcuserstate
+
+# Local Xcode builds and test bundles
+/build/
+/DerivedData/
+*.xcarchive/
+*.xcresult/
+*.dSYM/
+
+# Local Python environments and caches
+.venv/
+__pycache__/
+*.py[co]
+.pytest_cache/
+
+# Test run logs, local uploads and generated sharing copies
+/Tests/*.log
+/.uploads/
+/.trae-html-share-packages/
