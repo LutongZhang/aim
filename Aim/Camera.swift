@@ -271,8 +271,8 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         renderOptions(showingCloud ? remoteList : localList,forPlacement:false,reviewed:showingCloud)
         compareButton.setTitle(showingCloud ? "看本地" : "看 AI",for:.normal)
         status.text = showingCloud ? remoteModel + " · 点选构图" : "本地推荐 · 点选构图"
-        if let scout,viewingWide != scout.ultra || shootingZoom != scout.sourceZoom {
-            setLens(scout.ultra,zoom:scout.sourceZoom)
+        if let scout,viewingWide != scout.ultra || shootingZoom != 1 {
+            setLens(scout.ultra,thenRank:false)
         }
     }
     func setupDirect() {
@@ -873,9 +873,9 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                 let format = device.activeFormat
                 let cropZoom = span/(scout.span*target.rect.width)
                 let desired = preferred.map { $0/(ultra ? 0.5:1) } ?? cropZoom
-                let zoom = scout.shotZoom(requested:min(cropZoom,desired),useWide:ultra,lens:.init(
-                    limit:device.maxAvailableVideoZoomFactor,threshold:format.videoZoomFactorUpscaleThreshold,
-                    native:format.secondaryNativeResolutionZoomFactors))
+                let zoom = Scout.zoom(requested:min(cropZoom,desired),
+                    ultra:ultra,limit:device.maxAvailableVideoZoomFactor,
+                    threshold:format.videoZoomFactorUpscaleThreshold,native:format.secondaryNativeResolutionZoomFactors)
                 let ready = self.prepare(device,zoom:switched ? zoom : 1)
                 factor = device.videoZoomFactor
                 viewUnavailable = checkView && !target.matchesFieldOfView(span/(factor*scout.span))
@@ -924,58 +924,6 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     var tiltHint:String?
     var needsResumeReset = false
     var shootingZoom:CGFloat = 1
-    private var supportsUltraWide = false
-    private var pinchStart:CGFloat?
-    private var nextPinch:CGFloat?
-    private var applyingPinch = false
-    @objc private func pinchZoom(_ gesture:UIPinchGestureRecognizer) {
-        if gesture.state == .began {
-#if DEBUG && targetEnvironment(simulator)
-            if replayEnabled {return}
-#endif
-            guard shutter.isEnabled, !applyingPinch else {return}
-            pinchStart = shootingZoom * (viewingWide ? 0.5:1)
-            resetComposition()
-            controls(false)
-            status.text = "双指缩放 · 松手后可拍摄"
-        }
-        guard let start=pinchStart else {return}
-        nextPinch=max(supportsUltraWide ? 0.5:1,start*gesture.scale)
-        if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {pinchStart=nil}
-        applyPinch()
-    }
-    // Only one camera change in flight. A fast gesture replaces, rather than
-    // queues, intermediate zoom values while a physical lens is switching.
-    private func applyPinch() {
-        guard !applyingPinch,let target=nextPinch else {return}
-        applyingPinch=true
-        nextPinch=nil
-        queue.async {
-            let wide=target<1
-            var ok=false
-            if self.active && !self.busy && self.switchInput(wide),let device=self.currentDevice {
-                do {
-                    try device.lockForConfiguration()
-                    device.videoZoomFactor=max(device.minAvailableVideoZoomFactor,min(target/(wide ? 0.5:1),device.maxAvailableVideoZoomFactor))
-                    device.unlockForConfiguration()
-                    self.analysisEpoch += 1
-                    self.settleUntil=CACurrentMediaTime()+0.2
-                    ok=true
-                } catch {}
-            }
-            let actualWide=self.usingWide,zoom=self.currentDevice?.videoZoomFactor ?? 1,success=ok
-            DispatchQueue.main.async {
-                self.reflectLens(actualWide,zoom:zoom)
-                self.applyingPinch=false
-                if self.nextPinch != nil {self.applyPinch()}
-                else if self.pinchStart == nil {
-                    self.controls(true)
-                    self.status.text=success ? "轻点主体、推荐构图或直接拍摄":"无法调整倍率 · 请重试"
-                    self.resetAfterResume()
-                }
-            }
-        }
-    }
     func clearSteering() {
         placement = nil
         hideFrames()
@@ -1064,6 +1012,8 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     let suggest = UIButton(type:.system), reset = UIButton(type:.system)
     let tiles = (0..<LocalScene.maxRecommendations).map { _ in UIButton() }
 
+    let expand = UISwitch()
+    let expandLabel = UILabel()
     let aiSwitch = UISwitch()
     let aiLabel = UILabel()
     let lensLabel = UILabel()
@@ -1071,7 +1021,11 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     var usingWide = false   // capture queue
     var settleUntil = 0.0
 
-    func configureCameraControls() {
+    func configureExpansion() {
+        expandLabel.text = "扩展视野"
+        expandLabel.font = .systemFont(ofSize:13,weight:.medium)
+        expandLabel.textAlignment = .center
+        expandLabel.textColor = .white
         lensLabel.font = .systemFont(ofSize:13,weight:.semibold)
         lensLabel.textColor = .white
         lensLabel.textAlignment = .center
@@ -1092,7 +1046,18 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         aiSwitch.accessibilityLabel = "AI 构图"
         aiSwitch.isOn = UserDefaults.standard.bool(forKey:"aiComposition") && hasAIKey
         aiSwitch.addTarget(self,action:#selector(changeAI),for:.valueChanged)
-        for v in [lensLabel,aiLabel,aiSwitch] {view.addSubview(v)}
+        expand.sizeToFit()
+        expand.accessibilityLabel = "推荐构图时扩展视野"
+        expand.isOn = UserDefaults.standard.bool(forKey:"expandFraming")
+        expand.isEnabled = false
+        expand.addTarget(self,action:#selector(changeExpansion),for:.valueChanged)
+        for v in [expand,expandLabel,lensLabel,aiLabel,aiSwitch] {view.addSubview(v)}
+    }
+    @objc func changeExpansion() {
+        UserDefaults.standard.set(expand.isOn,forKey:"expandFraming")
+        if selectedSubject != nil && options.isEmpty && suggest.isEnabled && !cloudInFlight {return}
+        originalView()
+        if expand.isOn {status.text = "点推荐构图 · 使用超广角"}
     }
     func controls(_ enabled:Bool) {
         review.isUserInteractionEnabled = enabled
@@ -1101,6 +1066,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         shutter.isEnabled = enabled
         cardScroll.isUserInteractionEnabled = enabled
         actionStrip.isUserInteractionEnabled = enabled
+        expand.isUserInteractionEnabled = enabled
         aiSwitch.isEnabled = enabled
         shutter.alpha = enabled ? 1 : 0.45
     }
@@ -1133,13 +1099,13 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         settleUntil = CACurrentMediaTime() + 0.45
         return accepted
     }
-    func setLens(_ wide:Bool,zoom requested:CGFloat = 1) {
+    func setLens(_ wide:Bool, thenRank:Bool,mode:RecommendationMode = .local) {
         controls(false)
         let id = revision
-        status.text = "正在恢复取景…"
+        status.text = wide ? "正在扩展视野…" : "正在恢复主摄…"
         queue.async {
             let switched = self.switchInput(wide)
-            let prepared = self.currentDevice.map{self.prepare($0,zoom:requested)} ?? false
+            let prepared = self.currentDevice.map{self.prepare($0,zoom:1)} ?? false
             let success = switched && prepared
             let zoom = self.currentDevice?.videoZoomFactor ?? 1
             let actual = self.usingWide
@@ -1153,7 +1119,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                     if !actual { self.planning = false; self.placeButton.isHidden = false }
                     return
                 }
-                self.status.text = self.options.isEmpty ? "轻点快门拍照" : "选方案后按提示拍摄"
+                if thenRank && UIApplication.shared.applicationState == .active {
+                    self.reset.isHidden = false
+                    self.recommend(mode)
+                } else {self.status.text = self.options.isEmpty ? "轻点快门拍照" : "选方案后按提示拍摄"}
             }
         }
     }
@@ -1223,16 +1192,6 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         }
     }
     @objc func originalView() {
-        resetComposition()
-#if DEBUG && targetEnvironment(simulator)
-        if replayEnabled {return}
-#endif
-        if viewingWide || shootingZoom != 1 {setLens(false)}
-        else {queue.async {
-            if !self.busy,let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:1)}
-        }}
-    }
-    private func resetComposition() {
         discoveryCache=nil
 #if DEBUG && targetEnvironment(simulator)
         if replayEnabled {resetReplay();return}
@@ -1257,6 +1216,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         status.text = "原景 · 轻点快门拍照"
         scout = nil
         startPreview()
+        if viewingWide || shootingZoom != 1 {setLens(false,thenRank:false)}
+        else {queue.async {
+            if !self.busy,let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:1)}
+        }}
     }
     @objc func pick(_ button:UIButton) {
         guard options.indices.contains(button.tag) else {return}
@@ -1344,6 +1307,11 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         positionPreview()
         stopReview()
         revision += 1
+        let wantsUltra = expand.isOn && expand.isEnabled
+        if wantsUltra != viewingWide || shootingZoom != 1 {
+            setLens(wantsUltra,thenRank:true,mode:mode)
+            return
+        }
         let id = revision
         suggest.isEnabled = false
         suggest.setTitle(planning ? "站位分析" : "构图分析",for:.normal)
@@ -1359,7 +1327,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
                 return
             }
             self.pendingSeed = seed
-            if let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:device.videoZoomFactor)}
+            if let device = self.currentDevice {self.tuningFailed = !self.prepare(device,zoom:1)}
             self.stability = Stillness()
             self.requestedAt = CACurrentMediaTime()
             self.pendingMode = mode
@@ -1374,7 +1342,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         let span = currentDevice.map { Camera.span($0)/$0.videoZoomFactor } ?? mainSpan
         let reference = Scout(ultra:usingWide,span:span,mainSpan:mainSpan,
             aspect:CGFloat(CVPixelBufferGetWidth(pixels))/CGFloat(CVPixelBufferGetHeight(pixels)),
-            pose:observation.pose,luma:observation.light,sourceZoom:currentDevice?.videoZoomFactor ?? 1)
+            pose:observation.pose,luma:observation.light)
         func range(_ d:AVCaptureDevice?) -> Scout.LensRange {
             .init(limit:d?.maxAvailableVideoZoomFactor ?? 1,threshold:d?.activeFormat.videoZoomFactorUpscaleThreshold ?? 1,
                   native:d?.activeFormat.secondaryNativeResolutionZoomFactors ?? [])
@@ -1575,11 +1543,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         preview.videoGravity = .resizeAspect
         frame.layer.addSublayer(preview)
         frame.addGestureRecognizer(UITapGestureRecognizer(target:self,action:#selector(selectSubject(_:))))
-        frame.addGestureRecognizer(UIPinchGestureRecognizer(target:self,action:#selector(pinchZoom(_:))))
         for v in [frame,status,shutter,level] { view.addSubview(v) }
         configureStrip()
         setupPlacement()
-        configureCameraControls()
+        configureExpansion()
         setupDirect()
         review.setTitle("AI 复评",for:.normal)
         review.titleLabel?.font = .boldSystemFont(ofSize:14)
@@ -1660,9 +1627,12 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         layoutOptionStrip(width:w,midX:r.midX,y:frame.frame.maxY+7)
         level.frame = CGRect(x:r.midX-112,y:frame.frame.maxY-54,width:224,height:36)
         status.frame = CGRect(x:0,y:frame.frame.minY-48,width:r.width,height:46)
+        let left = r.midX - r.width*0.33
+        expand.center = CGPoint(x:left,y:frame.frame.maxY+129)
+        expandLabel.frame = CGRect(x:left-42,y:frame.frame.maxY+90,width:84,height:20)
         let right = r.midX + r.width*0.33
-        aiSwitch.center = CGPoint(x:right,y:frame.frame.maxY+129)
-        aiLabel.frame = CGRect(x:right-42,y:frame.frame.maxY+90,width:84,height:20)
+        aiSwitch.center = CGPoint(x:right,y:expand.center.y)
+        aiLabel.frame = CGRect(x:right-42,y:expandLabel.frame.minY,width:84,height:20)
         lensLabel.frame = CGRect(x:r.midX-46,y:frame.frame.minY+15,width:92,height:30)
         shutter.frame = CGRect(x:r.midX-34,y:frame.frame.maxY+84,width:68,height:68)
     }
@@ -1742,7 +1712,8 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         if !prepare(cam,zoom:1) {show("自动调整受限 · 可按当前画面拍摄")}
         let supportsWide = AVCaptureDevice.default(.builtInUltraWideCamera,for:.video,position:.back) != nil
         DispatchQueue.main.async {
-            self.supportsUltraWide = supportsWide
+            self.expand.isEnabled = supportsWide
+            if !supportsWide {self.expand.isOn = false;self.expandLabel.text = "无超广角"}
         }
         if video.availableVideoPixelFormatTypes.contains(kCVPixelFormatType_420YpCbCr8BiPlanarFullRange) {
             video.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String:kCVPixelFormatType_420YpCbCr8BiPlanarFullRange]

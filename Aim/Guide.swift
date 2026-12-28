@@ -313,8 +313,6 @@ struct Scout {
     let aspect: CGFloat
     let pose: simd_quatd?
     var luma:[UInt8] = []
-    // Device-relative zoom at the instant the recommendation image was taken.
-    var sourceZoom:CGFloat = 1
 
     static func span(degrees:Float,ultra:Bool) -> CGFloat {
         guard degrees.isFinite, degrees > 1, degrees < 179 else {return ultra ? 1.5 : 0.75}
@@ -330,16 +328,10 @@ struct Scout {
     }
     func achievableSide(_ frame:Framing,main:LensRange,wide:LensRange) -> CGFloat {
         let useWide = needsUltra(frame), lens = useWide ? wide:main
-        let spanRatio = useWide == ultra ? sourceZoom : mainSpan/span
-        let zoom = shotZoom(requested:spanRatio/frame.rect.width,useWide:useWide,lens:lens)
+        let spanRatio:CGFloat = useWide ? 1:mainSide
+        let zoom = Self.zoom(requested:spanRatio/frame.rect.width,ultra:useWide,
+                             limit:lens.limit,threshold:lens.threshold,native:lens.native)
         return spanRatio/zoom
-    }
-    func shotZoom(requested:CGFloat,useWide:Bool,lens:LensRange)->CGFloat {
-        let quality = Self.zoom(requested:requested,ultra:useWide,limit:lens.limit,threshold:lens.threshold,native:lens.native)
-        // Preserve a user-chosen enlargement, without adding more digital zoom
-        // beyond the automatic quality limit. Never exceed the requested zoom.
-        let baseline = useWide == ultra ? sourceZoom : 1
-        return max(quality,min(requested,lens.limit,baseline))
     }
 
     // The video threshold is a conservative limit, not a still-photo resolution promise.

@@ -34,7 +34,7 @@ struct CompositionFrame {
     func context(angles:CameraAngles?,portrait:PortraitReading?) -> String {
         func box(_ b:CGRect)->String {"(\(b.minX),\(b.minY),\(b.width),\(b.height))"}
         let vfov = 2*atan(scout.span)*180/CGFloat.pi, hfov = 2*atan(scout.span*scout.aspect)*180/CGFloat.pi
-        var s = "Frame aspect width/height \(scout.aspect). FOV horizontal/vertical \(hfov)/\(vfov) degrees. Source zoom \(scout.sourceZoom * (scout.ultra ? 0.5:1.0)). "
+        var s = "Frame aspect width/height \(scout.aspect). FOV horizontal/vertical \(hfov)/\(vfov) degrees. Source zoom \(scout.ultra ? 0.5:1.0). "
         let examples = [CGFloat(1),0.86,0.73,0.64,0.5,scout.mainSide].filter{(0.4...1).contains($0)}
         let feasible = Set(examples.map{side(Framing(title:"",rect:CGRect(x:0,y:0,width:$0,height:$0)))}).sorted(by:>)
         s += "Reproducible crop sizes include "+feasible.map{String(format:"%.4f",Double($0))}.joined(separator:", ")+". "

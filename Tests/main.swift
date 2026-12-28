@@ -56,17 +56,6 @@ precondition(Scout.zoom(requested:2.5,ultra:false,limit:5,threshold:1,native:[2]
 precondition(Scout.zoom(requested:1.9,ultra:false,limit:5,threshold:1,native:[2]) == 1)
 precondition(Scout.zoom(requested:1.2,ultra:false,limit:1.1,threshold:2,native:[]) == 1.1)
 precondition(Scout.zoom(requested:1,ultra:false,limit:4,threshold:2,native:[2]) == 1)
-// From a manually enlarged main camera, the original view must remain reachable,
-// even above the automatic zoom ceiling. A further 2x crop must not be promised.
-let manualRange = Scout.LensRange(limit:8,threshold:1.6,native:[2])
-let manualMain = Scout(ultra:false,span:0.25,mainSpan:0.75,aspect:0.75,pose:nil,sourceZoom:3)
-let halfFrame = Framing(title:"half",rect:CGRect(x:0.25,y:0.25,width:0.5,height:0.5))
-precondition(manualMain.achievableSide(.full,main:manualRange,wide:manualRange) == 1)
-precondition(!halfFrame.matchesFieldOfView(manualMain.achievableSide(halfFrame,main:manualRange,wide:manualRange)))
-// A zoomed ultra-wide frame can transfer to the main camera at its real FOV.
-let manualWide = Scout(ultra:true,span:1,mainSpan:0.75,aspect:0.75,pose:nil,sourceZoom:1.5)
-precondition(manualWide.achievableSide(.full,main:manualRange,wide:manualRange) == 1)
-precondition(manualWide.achievableSide(halfFrame,main:manualRange,wide:manualRange) == 0.5)
 do {
     let scene=LocalScene(primary:.init(kind:.object,box:middle,label:"主体"),background:[])
     let image=CGContext(data:nil,width:1,height:1,bitsPerComponent:8,bytesPerRow:1,

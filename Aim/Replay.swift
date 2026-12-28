@@ -112,6 +112,8 @@ extension Camera {
         composeButton.addTarget(self,action:#selector(replayStep),for:.touchUpInside)
         composeButton.setTitle("模拟转动",for:.normal)
         placeButton.isHidden = true
+        expand.isEnabled = false
+        expand.isOn = true
         resetReplay()
     }
     func replaySubject(_ point:CGPoint? = nil) {

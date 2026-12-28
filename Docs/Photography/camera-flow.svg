@@ -35,7 +35,7 @@
 <path d="M640 284V339" fill="none" stroke="#08796e" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="none" marker-end="url(#a0)"/>
 <rect x="467" y="340" width="346" height="102" rx="14" fill="#e0f4ef" stroke="#75bbac" stroke-width="1.5"/>
 <text x="640" y="370" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">请求推荐并等待稳定</text>
-<text x="640" y="396" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">保持当前镜头和倍率，稳定后重测</text>
+<text x="640" y="396" font-size="16" fill="#55707e" font-weight="400" text-anchor="middle" class="">按扩展视野设置选镜，稳定后重测</text>
 <text x="640" y="422" font-size="14" fill="#08796e" font-weight="500" text-anchor="middle" class="code">recommend → consume → rank</text>
 <rect x="877" y="340" width="346" height="102" rx="14" fill="#fff6ea" stroke="#f1cca3" stroke-width="1.5"/>
 <text x="1050" y="370" font-size="21" fill="#162e39" font-weight="650" text-anchor="middle" class="">暂停本次推荐</text>

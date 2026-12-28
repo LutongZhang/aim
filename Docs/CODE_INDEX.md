@@ -1,7 +1,7 @@
 # Aim 源码索引
 
 从功能入口往下读，或搜索类型名、方法名、状态变量名。
-覆盖 39 个源码与脚本文件，定位到 973 个声明。Swift 取自语法树，含扩展和模拟器条件分支；Python 收录类、函数、方法；Shell 提供文件入口。不收录函数内局部符号、照片、测试产物和索引工具自身。
+覆盖 39 个源码与脚本文件，定位到 963 个声明。Swift 取自语法树，含扩展和模拟器条件分支；Python 收录类、函数、方法；Shell 提供文件入口。不收录函数内局部符号、照片、测试产物和索引工具自身。
 
 [相机流程图](Photography/camera-flow.md) · [机器可读索引](code-index.json)
 
@@ -11,16 +11,16 @@
 
 | 想看什么 | 从左到右阅读 |
 | --- | --- |
-| 打开相机 | [App.application](../Aim/Camera.swift#L13) → [Camera.viewDidLoad](../Aim/Camera.swift#L1572) → [Camera.setup](../Aim/Camera.swift#L1728) → [Camera.captureOutput](../Aim/Camera.swift#L1785) |
-| 点选红车 / 自动发现 | [Camera.selectSubject](../Aim/Camera.swift#L1303) → [Camera.startPreview](../Aim/Camera.swift#L667) → [SubjectSeed.detect](../Aim/Photography.swift#L1002) → [Camera.showSubject](../Aim/Camera.swift#L683) |
-| 稳住后推荐 | [Camera.chooseRecommendation](../Aim/Camera.swift#L309) → [Camera.recommend](../Aim/Camera.swift#L1326) → [Camera.consume](../Aim/Camera.swift#L1877) → [Camera.rank](../Aim/Camera.swift#L1370) |
-| AI 提案到方案卡 | [CompositionFrame.context](../Aim/Composition.swift#L34) → [Camera.sendScene](../Aim/Camera.swift#L347) → [PhoneAI.request](../Aim/Guide.swift#L734) → [PhoneAI.decode](../Aim/Guide.swift#L764) → [CompositionFrame.cards](../Aim/Composition.swift#L83) → [Camera.renderOptions](../Aim/Camera.swift#L1515) |
+| 打开相机 | [App.application](../Aim/Camera.swift#L13) → [Camera.viewDidLoad](../Aim/Camera.swift#L1540) → [Camera.setup](../Aim/Camera.swift#L1698) → [Camera.captureOutput](../Aim/Camera.swift#L1756) |
+| 点选红车 / 自动发现 | [Camera.selectSubject](../Aim/Camera.swift#L1266) → [Camera.startPreview](../Aim/Camera.swift#L667) → [SubjectSeed.detect](../Aim/Photography.swift#L1002) → [Camera.showSubject](../Aim/Camera.swift#L683) |
+| 稳住后推荐 | [Camera.chooseRecommendation](../Aim/Camera.swift#L309) → [Camera.recommend](../Aim/Camera.swift#L1289) → [Camera.consume](../Aim/Camera.swift#L1848) → [Camera.rank](../Aim/Camera.swift#L1338) |
+| AI 提案到方案卡 | [CompositionFrame.context](../Aim/Composition.swift#L34) → [Camera.sendScene](../Aim/Camera.swift#L347) → [PhoneAI.request](../Aim/Guide.swift#L726) → [PhoneAI.decode](../Aim/Guide.swift#L756) → [CompositionFrame.cards](../Aim/Composition.swift#L83) → [Camera.renderOptions](../Aim/Camera.swift#L1483) |
 | 本地推荐 / AI 复评 | [LocalScene.select](../Aim/Photography.swift#L784) → [LocalScene.ranked](../Aim/Photography.swift#L886) → [Camera.sendReview](../Aim/Camera.swift#L419) |
-| 推荐人物站位 | [Camera.planShot](../Aim/Camera.swift#L494) → [Camera.standingOptions](../Aim/Camera.swift#L622) → [Placement.views](../Aim/Guide.swift#L909) |
-| 选卡、变焦、跟踪 | [Camera.pickConfirmed](../Aim/Camera.swift#L1283) → [Camera.beginShot](../Aim/Camera.swift#L846) → [Scout.zoom](../Aim/Guide.swift#L347) → [AnchorTracker.update](../Aim/Photography.swift#L303) → [MultiGuide.update](../Aim/Photography.swift#L404) → [Camera.steer](../Aim/Camera.swift#L999) |
-| 快门到相册 | [Camera.tap](../Aim/Camera.swift#L1950) → [Camera.shoot](../Aim/Camera.swift#L1970) → [Camera.photoOutput(_:didFinishProcessingPhoto:error:)](../Aim/Camera.swift#L1996) |
-| 取消与过期回包 | [Camera.cancelSelection](../Aim/Camera.swift#L1210) → [Camera.originalView](../Aim/Camera.swift#L1225) → [Camera.revision](../Aim/Camera.swift#L1061) → [Camera.stopReview](../Aim/Camera.swift#L383) |
-| 模拟器与实拍回放 | [Camera.replayRecommend](../Aim/Replay.swift#L139) → [Camera.replayTick](../Aim/Replay.swift#L197) → [ReplayTests.testDiscoveryAndManualIntent](../AimUITests/ReplayTests.swift#L93) → [DiscoveryStudy.run](../Tests/Subject/Tap/DiscoveryStudy.swift#L9) → [AIStudy.evaluate](../Tests/Subject/Tap/AIStudy.swift#L18) |
+| 推荐人物站位 | [Camera.planShot](../Aim/Camera.swift#L494) → [Camera.standingOptions](../Aim/Camera.swift#L622) → [Placement.views](../Aim/Guide.swift#L901) |
+| 选卡、变焦、跟踪 | [Camera.pickConfirmed](../Aim/Camera.swift#L1246) → [Camera.beginShot](../Aim/Camera.swift#L846) → [Scout.zoom](../Aim/Guide.swift#L339) → [AnchorTracker.update](../Aim/Photography.swift#L303) → [MultiGuide.update](../Aim/Photography.swift#L404) → [Camera.steer](../Aim/Camera.swift#L947) |
+| 快门到相册 | [Camera.tap](../Aim/Camera.swift#L1921) → [Camera.shoot](../Aim/Camera.swift#L1941) → [Camera.photoOutput(_:didFinishProcessingPhoto:error:)](../Aim/Camera.swift#L1967) |
+| 取消与过期回包 | [Camera.cancelSelection](../Aim/Camera.swift#L1179) → [Camera.originalView](../Aim/Camera.swift#L1194) → [Camera.revision](../Aim/Camera.swift#L1009) → [Camera.stopReview](../Aim/Camera.swift#L383) |
+| 模拟器与实拍回放 | [Camera.replayRecommend](../Aim/Replay.swift#L141) → [Camera.replayTick](../Aim/Replay.swift#L199) → [ReplayTests.testDiscoveryAndManualIntent](../AimUITests/ReplayTests.swift#L93) → [DiscoveryStudy.run](../Tests/Subject/Tap/DiscoveryStudy.swift#L9) → [AIStudy.evaluate](../Tests/Subject/Tap/AIStudy.swift#L18) |
 
 ## 常用状态
 
@@ -29,7 +29,7 @@
 | [Camera.selectedSubject](../Aim/Camera.swift#L642) | 当前白框属于谁？ |
 | [SubjectSeed.userSelected](../Aim/Photography.swift#L967) | 这是谁选的：用户还是自动扫描？ |
 | [Camera.pending](../Aim/Camera.swift#L697) | 哪次推荐正在等待稳定帧？ |
-| [Camera.revision](../Aim/Camera.swift#L1061) | 这次异步结果还属于当前操作吗？ |
+| [Camera.revision](../Aim/Camera.swift#L1009) | 这次异步结果还属于当前操作吗？ |
 | [PhotoPlan.subjectIds](../Aim/Photography.swift#L95) | 这张 AI 卡要求拍哪几个主体？ |
 | [Camera.steering](../Aim/Camera.swift#L919) | 当前执行的是哪个镜头和取景目标？ |
 
@@ -39,7 +39,7 @@
 
 ### [Aim/Camera.swift](../Aim/Camera.swift)
 
-<details><summary>227 个声明</summary>
+<details><summary>223 个声明</summary>
 
 | 行 | 类型 | 声明 |
 | ---: | --- | --- |
@@ -197,79 +197,75 @@
 | 924 | var | [Camera.tiltHint](../Aim/Camera.swift#L924) |
 | 925 | var | [Camera.needsResumeReset](../Aim/Camera.swift#L925) |
 | 926 | var | [Camera.shootingZoom](../Aim/Camera.swift#L926) |
-| 927 | var | [Camera.supportsUltraWide](../Aim/Camera.swift#L927) |
-| 928 | var | [Camera.pinchStart](../Aim/Camera.swift#L928) |
-| 929 | var | [Camera.nextPinch](../Aim/Camera.swift#L929) |
-| 930 | var | [Camera.applyingPinch](../Aim/Camera.swift#L930) |
-| 931 | func | [Camera.pinchZoom(_:)](../Aim/Camera.swift#L931) |
-| 949 | func | [Camera.applyPinch()](../Aim/Camera.swift#L949) |
-| 979 | func | [Camera.clearSteering()](../Aim/Camera.swift#L979) |
-| 999 | func | [Camera.steer(_:face:pose:adjusting:failed:light:turning:time:anchors:angles:portrait:)](../Aim/Camera.swift#L999) |
-| 1061 | var | [Camera.revision](../Aim/Camera.swift#L1061) |
-| 1062 | var | [Camera.options](../Aim/Camera.swift#L1062) |
-| 1063 | let | [Camera.actionStrip](../Aim/Camera.swift#L1063) |
-| 1063 | let | [Camera.cardScroll](../Aim/Camera.swift#L1063) |
-| 1064 | let | [Camera.reset](../Aim/Camera.swift#L1064) |
-| 1064 | let | [Camera.suggest](../Aim/Camera.swift#L1064) |
-| 1065 | let | [Camera.tiles](../Aim/Camera.swift#L1065) |
-| 1067 | let | [Camera.aiSwitch](../Aim/Camera.swift#L1067) |
-| 1068 | let | [Camera.aiLabel](../Aim/Camera.swift#L1068) |
-| 1069 | let | [Camera.lensLabel](../Aim/Camera.swift#L1069) |
-| 1070 | var | [Camera.viewingWide](../Aim/Camera.swift#L1070) |
-| 1071 | var | [Camera.usingWide](../Aim/Camera.swift#L1071) |
-| 1072 | var | [Camera.settleUntil](../Aim/Camera.swift#L1072) |
-| 1074 | func | [Camera.configureCameraControls()](../Aim/Camera.swift#L1074) |
-| 1097 | func | [Camera.controls(_:)](../Aim/Camera.swift#L1097) |
-| 1108 | func | [Camera.switchInput(_:)](../Aim/Camera.swift#L1108) |
-| 1136 | func | [Camera.setLens(_:zoom:)](../Aim/Camera.swift#L1136) |
-| 1161 | func | [Camera.configureStrip()](../Aim/Camera.swift#L1161) |
-| 1198 | func | [Camera.positionPreview()](../Aim/Camera.swift#L1198) |
-| 1210 | func | [Camera.cancelSelection()](../Aim/Camera.swift#L1210) |
-| 1225 | func | [Camera.originalView()](../Aim/Camera.swift#L1225) |
-| 1235 | func | [Camera.resetComposition()](../Aim/Camera.swift#L1235) |
-| 1261 | func | [Camera.pick(_:)](../Aim/Camera.swift#L1261) |
-| 1283 | func | [Camera.pickConfirmed(_:)](../Aim/Camera.swift#L1283) |
-| 1303 | func | [Camera.selectSubject(_:)](../Aim/Camera.swift#L1303) |
-| 1326 | func | [Camera.recommend(_:)](../Aim/Camera.swift#L1326) |
-| 1370 | func | [Camera.rank(_:pixels:subject:observation:forPlacement:)](../Aim/Camera.swift#L1370) |
-| 1515 | func | [Camera.renderOptions(_:forPlacement:reviewed:)](../Aim/Camera.swift#L1515) |
-| 1572 | func | [Camera.viewDidLoad()](../Aim/Camera.swift#L1572) |
-| 1647 | func | [Camera.viewDidLayoutSubviews()](../Aim/Camera.swift#L1647) |
-| 1669 | func | [Camera.layoutOptionStrip(width:midX:y:)](../Aim/Camera.swift#L1669) |
-| 1684 | func | [Camera.show(_:)](../Aim/Camera.swift#L1684) |
-| 1685 | func | [Camera.start()](../Aim/Camera.swift#L1685) |
-| 1692 | func | [Camera.resetAfterResume()](../Aim/Camera.swift#L1692) |
-| 1697 | func | [Camera.startAngles()](../Aim/Camera.swift#L1697) |
-| 1712 | func | [Camera.stop()](../Aim/Camera.swift#L1712) |
-| 1728 | func | [Camera.setup()](../Aim/Camera.swift#L1728) |
-| 1761 | var | [Camera.lastPet](../Aim/Camera.swift#L1761) |
-| 1762 | let | [Camera.analysis](../Aim/Camera.swift#L1762) |
-| 1763 | var | [Camera.analyzing](../Aim/Camera.swift#L1763) |
-| 1764 | var | [Camera.analysisEpoch](../Aim/Camera.swift#L1764) |
-| 1765 | var | [Camera.livePlacement](../Aim/Camera.swift#L1765) |
-| 1766 | var | [Camera.subjectLock](../Aim/Camera.swift#L1766) |
-| 1767 | var | [Camera.motionPoint](../Aim/Camera.swift#L1767) |
-| 1768 | var | [Camera.motionTime](../Aim/Camera.swift#L1768) |
-| 1769 | var | [Camera.movingUntil](../Aim/Camera.swift#L1769) |
-| 1770 | var | [Camera.motionSamples](../Aim/Camera.swift#L1770) |
-| 1771 | var | [Camera.shortExposure](../Aim/Camera.swift#L1771) |
-| 1773 | struct | [Camera.Observation](../Aim/Camera.swift#L1773) |
-| 1774 | let | [Camera.Observation.faces](../Aim/Camera.swift#L1774) |
-| 1775 | let | [Camera.Observation.bodies](../Aim/Camera.swift#L1775) |
-| 1776 | let | [Camera.Observation.saliency](../Aim/Camera.swift#L1776) |
-| 1777 | let | [Camera.Observation.light](../Aim/Camera.swift#L1777) |
-| 1778 | let | [Camera.Observation.pose](../Aim/Camera.swift#L1778) |
-| 1779 | let | [Camera.Observation.turning](../Aim/Camera.swift#L1779) |
-| 1780 | let | [Camera.Observation.anchors](../Aim/Camera.swift#L1780) |
-| 1781 | let | [Camera.Observation.angles](../Aim/Camera.swift#L1781) |
-| 1782 | let | [Camera.Observation.portrait](../Aim/Camera.swift#L1782) |
-| 1785 | func | [Camera.captureOutput(_:didOutput:from:)](../Aim/Camera.swift#L1785) |
-| 1877 | func | [Camera.consume(_:pixels:now:)](../Aim/Camera.swift#L1877) |
-| 1950 | func | [Camera.tap()](../Aim/Camera.swift#L1950) |
-| 1970 | func | [Camera.shoot()](../Aim/Camera.swift#L1970) |
-| 1981 | func | [Camera.photoOutput(_:didFinishCaptureFor:error:)](../Aim/Camera.swift#L1981) |
-| 1984 | func | [Camera.finish(_:)](../Aim/Camera.swift#L1984) |
-| 1996 | func | [Camera.photoOutput(_:didFinishProcessingPhoto:error:)](../Aim/Camera.swift#L1996) |
+| 927 | func | [Camera.clearSteering()](../Aim/Camera.swift#L927) |
+| 947 | func | [Camera.steer(_:face:pose:adjusting:failed:light:turning:time:anchors:angles:portrait:)](../Aim/Camera.swift#L947) |
+| 1009 | var | [Camera.revision](../Aim/Camera.swift#L1009) |
+| 1010 | var | [Camera.options](../Aim/Camera.swift#L1010) |
+| 1011 | let | [Camera.actionStrip](../Aim/Camera.swift#L1011) |
+| 1011 | let | [Camera.cardScroll](../Aim/Camera.swift#L1011) |
+| 1012 | let | [Camera.reset](../Aim/Camera.swift#L1012) |
+| 1012 | let | [Camera.suggest](../Aim/Camera.swift#L1012) |
+| 1013 | let | [Camera.tiles](../Aim/Camera.swift#L1013) |
+| 1015 | let | [Camera.expand](../Aim/Camera.swift#L1015) |
+| 1016 | let | [Camera.expandLabel](../Aim/Camera.swift#L1016) |
+| 1017 | let | [Camera.aiSwitch](../Aim/Camera.swift#L1017) |
+| 1018 | let | [Camera.aiLabel](../Aim/Camera.swift#L1018) |
+| 1019 | let | [Camera.lensLabel](../Aim/Camera.swift#L1019) |
+| 1020 | var | [Camera.viewingWide](../Aim/Camera.swift#L1020) |
+| 1021 | var | [Camera.usingWide](../Aim/Camera.swift#L1021) |
+| 1022 | var | [Camera.settleUntil](../Aim/Camera.swift#L1022) |
+| 1024 | func | [Camera.configureExpansion()](../Aim/Camera.swift#L1024) |
+| 1056 | func | [Camera.changeExpansion()](../Aim/Camera.swift#L1056) |
+| 1062 | func | [Camera.controls(_:)](../Aim/Camera.swift#L1062) |
+| 1074 | func | [Camera.switchInput(_:)](../Aim/Camera.swift#L1074) |
+| 1102 | func | [Camera.setLens(_:thenRank:mode:)](../Aim/Camera.swift#L1102) |
+| 1130 | func | [Camera.configureStrip()](../Aim/Camera.swift#L1130) |
+| 1167 | func | [Camera.positionPreview()](../Aim/Camera.swift#L1167) |
+| 1179 | func | [Camera.cancelSelection()](../Aim/Camera.swift#L1179) |
+| 1194 | func | [Camera.originalView()](../Aim/Camera.swift#L1194) |
+| 1224 | func | [Camera.pick(_:)](../Aim/Camera.swift#L1224) |
+| 1246 | func | [Camera.pickConfirmed(_:)](../Aim/Camera.swift#L1246) |
+| 1266 | func | [Camera.selectSubject(_:)](../Aim/Camera.swift#L1266) |
+| 1289 | func | [Camera.recommend(_:)](../Aim/Camera.swift#L1289) |
+| 1338 | func | [Camera.rank(_:pixels:subject:observation:forPlacement:)](../Aim/Camera.swift#L1338) |
+| 1483 | func | [Camera.renderOptions(_:forPlacement:reviewed:)](../Aim/Camera.swift#L1483) |
+| 1540 | func | [Camera.viewDidLoad()](../Aim/Camera.swift#L1540) |
+| 1614 | func | [Camera.viewDidLayoutSubviews()](../Aim/Camera.swift#L1614) |
+| 1639 | func | [Camera.layoutOptionStrip(width:midX:y:)](../Aim/Camera.swift#L1639) |
+| 1654 | func | [Camera.show(_:)](../Aim/Camera.swift#L1654) |
+| 1655 | func | [Camera.start()](../Aim/Camera.swift#L1655) |
+| 1662 | func | [Camera.resetAfterResume()](../Aim/Camera.swift#L1662) |
+| 1667 | func | [Camera.startAngles()](../Aim/Camera.swift#L1667) |
+| 1682 | func | [Camera.stop()](../Aim/Camera.swift#L1682) |
+| 1698 | func | [Camera.setup()](../Aim/Camera.swift#L1698) |
+| 1732 | var | [Camera.lastPet](../Aim/Camera.swift#L1732) |
+| 1733 | let | [Camera.analysis](../Aim/Camera.swift#L1733) |
+| 1734 | var | [Camera.analyzing](../Aim/Camera.swift#L1734) |
+| 1735 | var | [Camera.analysisEpoch](../Aim/Camera.swift#L1735) |
+| 1736 | var | [Camera.livePlacement](../Aim/Camera.swift#L1736) |
+| 1737 | var | [Camera.subjectLock](../Aim/Camera.swift#L1737) |
+| 1738 | var | [Camera.motionPoint](../Aim/Camera.swift#L1738) |
+| 1739 | var | [Camera.motionTime](../Aim/Camera.swift#L1739) |
+| 1740 | var | [Camera.movingUntil](../Aim/Camera.swift#L1740) |
+| 1741 | var | [Camera.motionSamples](../Aim/Camera.swift#L1741) |
+| 1742 | var | [Camera.shortExposure](../Aim/Camera.swift#L1742) |
+| 1744 | struct | [Camera.Observation](../Aim/Camera.swift#L1744) |
+| 1745 | let | [Camera.Observation.faces](../Aim/Camera.swift#L1745) |
+| 1746 | let | [Camera.Observation.bodies](../Aim/Camera.swift#L1746) |
+| 1747 | let | [Camera.Observation.saliency](../Aim/Camera.swift#L1747) |
+| 1748 | let | [Camera.Observation.light](../Aim/Camera.swift#L1748) |
+| 1749 | let | [Camera.Observation.pose](../Aim/Camera.swift#L1749) |
+| 1750 | let | [Camera.Observation.turning](../Aim/Camera.swift#L1750) |
+| 1751 | let | [Camera.Observation.anchors](../Aim/Camera.swift#L1751) |
+| 1752 | let | [Camera.Observation.angles](../Aim/Camera.swift#L1752) |
+| 1753 | let | [Camera.Observation.portrait](../Aim/Camera.swift#L1753) |
+| 1756 | func | [Camera.captureOutput(_:didOutput:from:)](../Aim/Camera.swift#L1756) |
+| 1848 | func | [Camera.consume(_:pixels:now:)](../Aim/Camera.swift#L1848) |
+| 1921 | func | [Camera.tap()](../Aim/Camera.swift#L1921) |
+| 1941 | func | [Camera.shoot()](../Aim/Camera.swift#L1941) |
+| 1952 | func | [Camera.photoOutput(_:didFinishCaptureFor:error:)](../Aim/Camera.swift#L1952) |
+| 1955 | func | [Camera.finish(_:)](../Aim/Camera.swift#L1955) |
+| 1967 | func | [Camera.photoOutput(_:didFinishProcessingPhoto:error:)](../Aim/Camera.swift#L1967) |
 
 </details>
 
@@ -514,7 +510,7 @@
 
 ### [Aim/Guide.swift](../Aim/Guide.swift)
 
-<details><summary>190 个声明</summary>
+<details><summary>188 个声明</summary>
 
 | 行 | 类型 | 声明 |
 | ---: | --- | --- |
@@ -560,154 +556,152 @@
 | 313 | let | [Scout.aspect](../Aim/Guide.swift#L313) |
 | 314 | let | [Scout.pose](../Aim/Guide.swift#L314) |
 | 315 | var | [Scout.luma](../Aim/Guide.swift#L315) |
-| 317 | var | [Scout.sourceZoom](../Aim/Guide.swift#L317) |
-| 319 | func | [Scout.span(degrees:ultra:)](../Aim/Guide.swift#L319) |
-| 323 | var | [Scout.mainSide](../Aim/Guide.swift#L323) |
-| 324 | func | [Scout.needsUltra(_:)](../Aim/Guide.swift#L324) |
-| 327 | struct | [Scout.LensRange](../Aim/Guide.swift#L327) |
-| 328 | let | [Scout.LensRange.limit](../Aim/Guide.swift#L328) |
-| 328 | let | [Scout.LensRange.threshold](../Aim/Guide.swift#L328) |
-| 329 | let | [Scout.LensRange.native](../Aim/Guide.swift#L329) |
-| 331 | func | [Scout.achievableSide(_:main:wide:)](../Aim/Guide.swift#L331) |
-| 337 | func | [Scout.shotZoom(requested:useWide:lens:)](../Aim/Guide.swift#L337) |
-| 347 | func | [Scout.zoom(requested:ultra:limit:threshold:native:)](../Aim/Guide.swift#L347) |
-| 355 | struct | [ShotPlan](../Aim/Guide.swift#L355) |
-| 356 | let | [ShotPlan.goal](../Aim/Guide.swift#L356) |
-| 357 | let | [ShotPlan.face](../Aim/Guide.swift#L357) |
-| 358 | let | [ShotPlan.ray](../Aim/Guide.swift#L358) |
-| 359 | let | [ShotPlan.longAxis](../Aim/Guide.swift#L359) |
-| 360 | let | [ShotPlan.aspect](../Aim/Guide.swift#L360) |
-| 361 | let | [ShotPlan.wider](../Aim/Guide.swift#L361) |
-| 362 | let | [ShotPlan.reference](../Aim/Guide.swift#L362) |
-| 363 | let | [ShotPlan.aim](../Aim/Guide.swift#L363) |
-| 364 | let | [ShotPlan.expectedWidth](../Aim/Guide.swift#L364) |
-| 365 | let | [ShotPlan.expectedHeight](../Aim/Guide.swift#L365) |
-| 367 | init | [ShotPlan.init(scout:frame:subject:face:liveSpan:)](../Aim/Guide.swift#L367) |
-| 391 | enum | [ShotPlan.Evidence](../Aim/Guide.swift#L391) |
-| 391 | case | [ShotPlan.Evidence.different](../Aim/Guide.swift#L391) |
-| 391 | case | [ShotPlan.Evidence.similar](../Aim/Guide.swift#L391) |
-| 391 | case | [ShotPlan.Evidence.uncertain](../Aim/Guide.swift#L391) |
-| 396 | func | [ShotPlan.verifyScene(_:pose:excluding:registration:)](../Aim/Guide.swift#L396) |
-| 401 | func | [ShotPlan.sceneCorrelation(_:pose:excluding:registration:)](../Aim/Guide.swift#L401) |
-| 441 | struct | [LightReading](../Aim/Guide.swift#L441) |
-| 442 | let | [LightReading.highlights](../Aim/Guide.swift#L442) |
-| 443 | let | [LightReading.average](../Aim/Guide.swift#L443) |
-| 444 | let | [LightReading.faceMean](../Aim/Guide.swift#L444) |
-| 445 | init | [LightReading.init(_:face:)](../Aim/Guide.swift#L445) |
-| 461 | func | [LightReading.bias(portrait:)](../Aim/Guide.swift#L461) |
-| 473 | extension | [Framing](../Aim/Guide.swift#L473) |
-| 475 | func | [Framing.pans(_:face:existing:)](../Aim/Guide.swift#L475) |
-| 495 | struct | [CompositionPatch](../Aim/Guide.swift#L495) |
-| 496 | let | [CompositionPatch.samples](../Aim/Guide.swift#L496) |
-| 497 | init | [CompositionPatch.init(_:_:)](../Aim/Guide.swift#L497) |
-| 508 | func | [CompositionPatch.p(_:_:)](../Aim/Guide.swift#L508) |
-| 509 | func | [CompositionPatch.edge(_:_:)](../Aim/Guide.swift#L509) |
-| 512 | func | [CompositionPatch.line(_:_:_:_:)](../Aim/Guide.swift#L512) |
-| 527 | func | [CompositionPatch.mirror(verticalAxis:)](../Aim/Guide.swift#L527) |
-| 540 | func | [CompositionPatch.windingEdge()](../Aim/Guide.swift#L540) |
-| 559 | func | [CompositionPatch.structures()](../Aim/Guide.swift#L559) |
-| 599 | func | [CompositionPatch.minimal(_:)](../Aim/Guide.swift#L599) |
-| 613 | struct | [Placement](../Aim/Guide.swift#L613) |
-| 614 | let | [Placement.title](../Aim/Guide.swift#L614) |
-| 615 | let | [Placement.box](../Aim/Guide.swift#L615) |
-| 616 | func | [Placement.propose(_:landmarks:)](../Aim/Guide.swift#L616) |
-| 656 | func | [Placement.feedback(_:)](../Aim/Guide.swift#L656) |
-| 668 | struct | [SceneReply](../Aim/Guide.swift#L668) |
-| 669 | struct | [SceneReply.Crop](../Aim/Guide.swift#L669) |
-| 669 | let | [SceneReply.Crop.size](../Aim/Guide.swift#L669) |
-| 669 | let | [SceneReply.Crop.title](../Aim/Guide.swift#L669) |
-| 669 | let | [SceneReply.Crop.x](../Aim/Guide.swift#L669) |
-| 669 | let | [SceneReply.Crop.y](../Aim/Guide.swift#L669) |
-| 670 | let | [SceneReply.crops](../Aim/Guide.swift#L670) |
-| 671 | let | [SceneReply.model](../Aim/Guide.swift#L671) |
-| 672 | func | [SceneReply.valid(face:body:)](../Aim/Guide.swift#L672) |
-| 689 | struct | [AimFailure](../Aim/Guide.swift#L689) |
-| 690 | let | [AimFailure.upstream](../Aim/Guide.swift#L690) |
-| 691 | let | [AimFailure.error](../Aim/Guide.swift#L691) |
-| 692 | func | [AimFailure.describe(status:data:)](../Aim/Guide.swift#L692) |
-| 729 | enum | [PhoneAI](../Aim/Guide.swift#L729) |
-| 730 | let | [PhoneAI.model](../Aim/Guide.swift#L730) |
-| 731 | func | [PhoneAI.validModel(_:)](../Aim/Guide.swift#L731) |
-| 734 | func | [PhoneAI.request(key:mode:images:mainSide:context:model:)](../Aim/Guide.swift#L734) |
-| 764 | func | [PhoneAI.decode(_:status:probe:model:)](../Aim/Guide.swift#L764) |
-| 797 | struct | [SubjectLock](../Aim/Guide.swift#L797) |
-| 798 | var | [SubjectLock.previous](../Aim/Guide.swift#L798) |
-| 799 | var | [SubjectLock.candidate](../Aim/Guide.swift#L799) |
-| 800 | var | [SubjectLock.confirmations](../Aim/Guide.swift#L800) |
-| 801 | var | [SubjectLock.misses](../Aim/Guide.swift#L801) |
-| 803 | func | [SubjectLock.valid(_:)](../Aim/Guide.swift#L803) |
-| 808 | func | [SubjectLock.cost(_:_:)](../Aim/Guide.swift#L808) |
-| 814 | func | [SubjectLock.near(_:_:)](../Aim/Guide.swift#L814) |
-| 820 | func | [SubjectLock.select(_:target:)](../Aim/Guide.swift#L820) |
-| 852 | func | [SubjectLock.head(of:)](../Aim/Guide.swift#L852) |
-| 858 | func | [SubjectLock.face(for:in:)](../Aim/Guide.swift#L858) |
-| 872 | struct | [ExposurePolicy](../Aim/Guide.swift#L872) |
-| 873 | enum | [ExposurePolicy.Mode](../Aim/Guide.swift#L873) |
-| 873 | case | [ExposurePolicy.Mode.action](../Aim/Guide.swift#L873) |
-| 873 | case | [ExposurePolicy.Mode.backlit](../Aim/Guide.swift#L873) |
-| 873 | case | [ExposurePolicy.Mode.dim](../Aim/Guide.swift#L873) |
-| 873 | case | [ExposurePolicy.Mode.standard](../Aim/Guide.swift#L873) |
-| 874 | let | [ExposurePolicy.mode](../Aim/Guide.swift#L874) |
-| 875 | init | [ExposurePolicy.init(reading:moving:iso:seconds:)](../Aim/Guide.swift#L875) |
-| 881 | var | [ExposurePolicy.limit](../Aim/Guide.swift#L881) |
-| 882 | func | [ExposurePolicy.bias(_:portrait:)](../Aim/Guide.swift#L882) |
-| 890 | struct | [MeterTarget](../Aim/Guide.swift#L890) |
-| 891 | let | [MeterTarget.point](../Aim/Guide.swift#L891) |
-| 892 | let | [MeterTarget.height](../Aim/Guide.swift#L892) |
-| 893 | let | [MeterTarget.portrait](../Aim/Guide.swift#L893) |
-| 894 | init | [MeterTarget.init(_:portrait:)](../Aim/Guide.swift#L894) |
-| 899 | func | [MeterTarget.differs(from:)](../Aim/Guide.swift#L899) |
-| 906 | extension | [Placement](../Aim/Guide.swift#L906) |
-| 909 | func | [Placement.views(_:landmarks:scout:)](../Aim/Guide.swift#L909) |
-| 938 | enum | [LumaGrid](../Aim/Guide.swift#L938) |
-| 941 | func | [LumaGrid.flipRows(_:)](../Aim/Guide.swift#L941) |
-| 946 | func | [LumaGrid.read(_:width:height:stride:videoRange:)](../Aim/Guide.swift#L946) |
-| 972 | struct | [GuideFrames](../Aim/Guide.swift#L972) |
-| 973 | let | [GuideFrames.current](../Aim/Guide.swift#L973) |
-| 974 | let | [GuideFrames.target](../Aim/Guide.swift#L974) |
-| 975 | let | [GuideFrames.sightLine](../Aim/Guide.swift#L975) |
-| 977 | func | [GuideFrames.centered(_:_:)](../Aim/Guide.swift#L977) |
-| 982 | extension | [ShotPlan](../Aim/Guide.swift#L982) |
-| 983 | func | [ShotPlan.offset(_:)](../Aim/Guide.swift#L983) |
-| 990 | func | [ShotPlan.frames(pose:box:isFace:placement:)](../Aim/Guide.swift#L990) |
-| 1009 | struct | [GuideStability](../Aim/Guide.swift#L1009) |
-| 1010 | var | [GuideStability.still](../Aim/Guide.swift#L1010) |
-| 1011 | var | [GuideStability.anchor](../Aim/Guide.swift#L1011) |
-| 1012 | func | [GuideStability.ready(_:box:turning:time:)](../Aim/Guide.swift#L1012) |
-| 1024 | struct | [GuideBox](../Aim/Guide.swift#L1024) |
-| 1025 | let | [GuideBox.height](../Aim/Guide.swift#L1025) |
-| 1025 | let | [GuideBox.width](../Aim/Guide.swift#L1025) |
-| 1025 | let | [GuideBox.x](../Aim/Guide.swift#L1025) |
-| 1025 | let | [GuideBox.y](../Aim/Guide.swift#L1025) |
-| 1026 | init | [GuideBox.init(_:)](../Aim/Guide.swift#L1026) |
-| 1027 | var | [GuideBox.rect](../Aim/Guide.swift#L1027) |
-| 1030 | struct | [VisualMatch](../Aim/Guide.swift#L1030) |
-| 1031 | let | [VisualMatch.anchorId](../Aim/Guide.swift#L1031) |
-| 1032 | let | [VisualMatch.currentBox](../Aim/Guide.swift#L1032) |
-| 1033 | let | [VisualMatch.targetBox](../Aim/Guide.swift#L1033) |
-| 1034 | let | [VisualMatch.matchScore](../Aim/Guide.swift#L1034) |
-| 1035 | let | [VisualMatch.aligned](../Aim/Guide.swift#L1035) |
-| 1037 | init | [VisualMatch.init(_:id:fullBody:ignoreSize:verified:)](../Aim/Guide.swift#L1037) |
-| 1059 | struct | [Suggestion](../Aim/Guide.swift#L1059) |
-| 1060 | let | [Suggestion.action](../Aim/Guide.swift#L1060) |
-| 1061 | let | [Suggestion.direction](../Aim/Guide.swift#L1061) |
-| 1062 | let | [Suggestion.required](../Aim/Guide.swift#L1062) |
-| 1063 | var | [Suggestion.text](../Aim/Guide.swift#L1063) |
-| 1077 | struct | [Guidance](../Aim/Guide.swift#L1077) |
-| 1078 | enum | [Guidance.State](../Aim/Guide.swift#L1078) |
-| 1078 | case | [Guidance.State.aligning](../Aim/Guide.swift#L1078) |
-| 1078 | case | [Guidance.State.evaluating](../Aim/Guide.swift#L1078) |
-| 1078 | case | [Guidance.State.lost](../Aim/Guide.swift#L1078) |
-| 1078 | case | [Guidance.State.moving](../Aim/Guide.swift#L1078) |
-| 1078 | case | [Guidance.State.ready](../Aim/Guide.swift#L1078) |
-| 1078 | case | [Guidance.State.replan](../Aim/Guide.swift#L1078) |
-| 1079 | let | [Guidance.state](../Aim/Guide.swift#L1079) |
-| 1080 | let | [Guidance.matches](../Aim/Guide.swift#L1080) |
-| 1081 | var | [Guidance.suggestion](../Aim/Guide.swift#L1081) |
-| 1082 | var | [Guidance.detail](../Aim/Guide.swift#L1082) |
-| 1083 | var | [Guidance.ready](../Aim/Guide.swift#L1083) |
-| 1086 | extension | [ShotPlan](../Aim/Guide.swift#L1086) |
-| 1087 | func | [ShotPlan.evaluate(pair:placement:pose:live:stable:level:cameraReady:roll:)](../Aim/Guide.swift#L1087) |
+| 317 | func | [Scout.span(degrees:ultra:)](../Aim/Guide.swift#L317) |
+| 321 | var | [Scout.mainSide](../Aim/Guide.swift#L321) |
+| 322 | func | [Scout.needsUltra(_:)](../Aim/Guide.swift#L322) |
+| 325 | struct | [Scout.LensRange](../Aim/Guide.swift#L325) |
+| 326 | let | [Scout.LensRange.limit](../Aim/Guide.swift#L326) |
+| 326 | let | [Scout.LensRange.threshold](../Aim/Guide.swift#L326) |
+| 327 | let | [Scout.LensRange.native](../Aim/Guide.swift#L327) |
+| 329 | func | [Scout.achievableSide(_:main:wide:)](../Aim/Guide.swift#L329) |
+| 339 | func | [Scout.zoom(requested:ultra:limit:threshold:native:)](../Aim/Guide.swift#L339) |
+| 347 | struct | [ShotPlan](../Aim/Guide.swift#L347) |
+| 348 | let | [ShotPlan.goal](../Aim/Guide.swift#L348) |
+| 349 | let | [ShotPlan.face](../Aim/Guide.swift#L349) |
+| 350 | let | [ShotPlan.ray](../Aim/Guide.swift#L350) |
+| 351 | let | [ShotPlan.longAxis](../Aim/Guide.swift#L351) |
+| 352 | let | [ShotPlan.aspect](../Aim/Guide.swift#L352) |
+| 353 | let | [ShotPlan.wider](../Aim/Guide.swift#L353) |
+| 354 | let | [ShotPlan.reference](../Aim/Guide.swift#L354) |
+| 355 | let | [ShotPlan.aim](../Aim/Guide.swift#L355) |
+| 356 | let | [ShotPlan.expectedWidth](../Aim/Guide.swift#L356) |
+| 357 | let | [ShotPlan.expectedHeight](../Aim/Guide.swift#L357) |
+| 359 | init | [ShotPlan.init(scout:frame:subject:face:liveSpan:)](../Aim/Guide.swift#L359) |
+| 383 | enum | [ShotPlan.Evidence](../Aim/Guide.swift#L383) |
+| 383 | case | [ShotPlan.Evidence.different](../Aim/Guide.swift#L383) |
+| 383 | case | [ShotPlan.Evidence.similar](../Aim/Guide.swift#L383) |
+| 383 | case | [ShotPlan.Evidence.uncertain](../Aim/Guide.swift#L383) |
+| 388 | func | [ShotPlan.verifyScene(_:pose:excluding:registration:)](../Aim/Guide.swift#L388) |
+| 393 | func | [ShotPlan.sceneCorrelation(_:pose:excluding:registration:)](../Aim/Guide.swift#L393) |
+| 433 | struct | [LightReading](../Aim/Guide.swift#L433) |
+| 434 | let | [LightReading.highlights](../Aim/Guide.swift#L434) |
+| 435 | let | [LightReading.average](../Aim/Guide.swift#L435) |
+| 436 | let | [LightReading.faceMean](../Aim/Guide.swift#L436) |
+| 437 | init | [LightReading.init(_:face:)](../Aim/Guide.swift#L437) |
+| 453 | func | [LightReading.bias(portrait:)](../Aim/Guide.swift#L453) |
+| 465 | extension | [Framing](../Aim/Guide.swift#L465) |
+| 467 | func | [Framing.pans(_:face:existing:)](../Aim/Guide.swift#L467) |
+| 487 | struct | [CompositionPatch](../Aim/Guide.swift#L487) |
+| 488 | let | [CompositionPatch.samples](../Aim/Guide.swift#L488) |
+| 489 | init | [CompositionPatch.init(_:_:)](../Aim/Guide.swift#L489) |
+| 500 | func | [CompositionPatch.p(_:_:)](../Aim/Guide.swift#L500) |
+| 501 | func | [CompositionPatch.edge(_:_:)](../Aim/Guide.swift#L501) |
+| 504 | func | [CompositionPatch.line(_:_:_:_:)](../Aim/Guide.swift#L504) |
+| 519 | func | [CompositionPatch.mirror(verticalAxis:)](../Aim/Guide.swift#L519) |
+| 532 | func | [CompositionPatch.windingEdge()](../Aim/Guide.swift#L532) |
+| 551 | func | [CompositionPatch.structures()](../Aim/Guide.swift#L551) |
+| 591 | func | [CompositionPatch.minimal(_:)](../Aim/Guide.swift#L591) |
+| 605 | struct | [Placement](../Aim/Guide.swift#L605) |
+| 606 | let | [Placement.title](../Aim/Guide.swift#L606) |
+| 607 | let | [Placement.box](../Aim/Guide.swift#L607) |
+| 608 | func | [Placement.propose(_:landmarks:)](../Aim/Guide.swift#L608) |
+| 648 | func | [Placement.feedback(_:)](../Aim/Guide.swift#L648) |
+| 660 | struct | [SceneReply](../Aim/Guide.swift#L660) |
+| 661 | struct | [SceneReply.Crop](../Aim/Guide.swift#L661) |
+| 661 | let | [SceneReply.Crop.size](../Aim/Guide.swift#L661) |
+| 661 | let | [SceneReply.Crop.title](../Aim/Guide.swift#L661) |
+| 661 | let | [SceneReply.Crop.x](../Aim/Guide.swift#L661) |
+| 661 | let | [SceneReply.Crop.y](../Aim/Guide.swift#L661) |
+| 662 | let | [SceneReply.crops](../Aim/Guide.swift#L662) |
+| 663 | let | [SceneReply.model](../Aim/Guide.swift#L663) |
+| 664 | func | [SceneReply.valid(face:body:)](../Aim/Guide.swift#L664) |
+| 681 | struct | [AimFailure](../Aim/Guide.swift#L681) |
+| 682 | let | [AimFailure.upstream](../Aim/Guide.swift#L682) |
+| 683 | let | [AimFailure.error](../Aim/Guide.swift#L683) |
+| 684 | func | [AimFailure.describe(status:data:)](../Aim/Guide.swift#L684) |
+| 721 | enum | [PhoneAI](../Aim/Guide.swift#L721) |
+| 722 | let | [PhoneAI.model](../Aim/Guide.swift#L722) |
+| 723 | func | [PhoneAI.validModel(_:)](../Aim/Guide.swift#L723) |
+| 726 | func | [PhoneAI.request(key:mode:images:mainSide:context:model:)](../Aim/Guide.swift#L726) |
+| 756 | func | [PhoneAI.decode(_:status:probe:model:)](../Aim/Guide.swift#L756) |
+| 789 | struct | [SubjectLock](../Aim/Guide.swift#L789) |
+| 790 | var | [SubjectLock.previous](../Aim/Guide.swift#L790) |
+| 791 | var | [SubjectLock.candidate](../Aim/Guide.swift#L791) |
+| 792 | var | [SubjectLock.confirmations](../Aim/Guide.swift#L792) |
+| 793 | var | [SubjectLock.misses](../Aim/Guide.swift#L793) |
+| 795 | func | [SubjectLock.valid(_:)](../Aim/Guide.swift#L795) |
+| 800 | func | [SubjectLock.cost(_:_:)](../Aim/Guide.swift#L800) |
+| 806 | func | [SubjectLock.near(_:_:)](../Aim/Guide.swift#L806) |
+| 812 | func | [SubjectLock.select(_:target:)](../Aim/Guide.swift#L812) |
+| 844 | func | [SubjectLock.head(of:)](../Aim/Guide.swift#L844) |
+| 850 | func | [SubjectLock.face(for:in:)](../Aim/Guide.swift#L850) |
+| 864 | struct | [ExposurePolicy](../Aim/Guide.swift#L864) |
+| 865 | enum | [ExposurePolicy.Mode](../Aim/Guide.swift#L865) |
+| 865 | case | [ExposurePolicy.Mode.action](../Aim/Guide.swift#L865) |
+| 865 | case | [ExposurePolicy.Mode.backlit](../Aim/Guide.swift#L865) |
+| 865 | case | [ExposurePolicy.Mode.dim](../Aim/Guide.swift#L865) |
+| 865 | case | [ExposurePolicy.Mode.standard](../Aim/Guide.swift#L865) |
+| 866 | let | [ExposurePolicy.mode](../Aim/Guide.swift#L866) |
+| 867 | init | [ExposurePolicy.init(reading:moving:iso:seconds:)](../Aim/Guide.swift#L867) |
+| 873 | var | [ExposurePolicy.limit](../Aim/Guide.swift#L873) |
+| 874 | func | [ExposurePolicy.bias(_:portrait:)](../Aim/Guide.swift#L874) |
+| 882 | struct | [MeterTarget](../Aim/Guide.swift#L882) |
+| 883 | let | [MeterTarget.point](../Aim/Guide.swift#L883) |
+| 884 | let | [MeterTarget.height](../Aim/Guide.swift#L884) |
+| 885 | let | [MeterTarget.portrait](../Aim/Guide.swift#L885) |
+| 886 | init | [MeterTarget.init(_:portrait:)](../Aim/Guide.swift#L886) |
+| 891 | func | [MeterTarget.differs(from:)](../Aim/Guide.swift#L891) |
+| 898 | extension | [Placement](../Aim/Guide.swift#L898) |
+| 901 | func | [Placement.views(_:landmarks:scout:)](../Aim/Guide.swift#L901) |
+| 930 | enum | [LumaGrid](../Aim/Guide.swift#L930) |
+| 933 | func | [LumaGrid.flipRows(_:)](../Aim/Guide.swift#L933) |
+| 938 | func | [LumaGrid.read(_:width:height:stride:videoRange:)](../Aim/Guide.swift#L938) |
+| 964 | struct | [GuideFrames](../Aim/Guide.swift#L964) |
+| 965 | let | [GuideFrames.current](../Aim/Guide.swift#L965) |
+| 966 | let | [GuideFrames.target](../Aim/Guide.swift#L966) |
+| 967 | let | [GuideFrames.sightLine](../Aim/Guide.swift#L967) |
+| 969 | func | [GuideFrames.centered(_:_:)](../Aim/Guide.swift#L969) |
+| 974 | extension | [ShotPlan](../Aim/Guide.swift#L974) |
+| 975 | func | [ShotPlan.offset(_:)](../Aim/Guide.swift#L975) |
+| 982 | func | [ShotPlan.frames(pose:box:isFace:placement:)](../Aim/Guide.swift#L982) |
+| 1001 | struct | [GuideStability](../Aim/Guide.swift#L1001) |
+| 1002 | var | [GuideStability.still](../Aim/Guide.swift#L1002) |
+| 1003 | var | [GuideStability.anchor](../Aim/Guide.swift#L1003) |
+| 1004 | func | [GuideStability.ready(_:box:turning:time:)](../Aim/Guide.swift#L1004) |
+| 1016 | struct | [GuideBox](../Aim/Guide.swift#L1016) |
+| 1017 | let | [GuideBox.height](../Aim/Guide.swift#L1017) |
+| 1017 | let | [GuideBox.width](../Aim/Guide.swift#L1017) |
+| 1017 | let | [GuideBox.x](../Aim/Guide.swift#L1017) |
+| 1017 | let | [GuideBox.y](../Aim/Guide.swift#L1017) |
+| 1018 | init | [GuideBox.init(_:)](../Aim/Guide.swift#L1018) |
+| 1019 | var | [GuideBox.rect](../Aim/Guide.swift#L1019) |
+| 1022 | struct | [VisualMatch](../Aim/Guide.swift#L1022) |
+| 1023 | let | [VisualMatch.anchorId](../Aim/Guide.swift#L1023) |
+| 1024 | let | [VisualMatch.currentBox](../Aim/Guide.swift#L1024) |
+| 1025 | let | [VisualMatch.targetBox](../Aim/Guide.swift#L1025) |
+| 1026 | let | [VisualMatch.matchScore](../Aim/Guide.swift#L1026) |
+| 1027 | let | [VisualMatch.aligned](../Aim/Guide.swift#L1027) |
+| 1029 | init | [VisualMatch.init(_:id:fullBody:ignoreSize:verified:)](../Aim/Guide.swift#L1029) |
+| 1051 | struct | [Suggestion](../Aim/Guide.swift#L1051) |
+| 1052 | let | [Suggestion.action](../Aim/Guide.swift#L1052) |
+| 1053 | let | [Suggestion.direction](../Aim/Guide.swift#L1053) |
+| 1054 | let | [Suggestion.required](../Aim/Guide.swift#L1054) |
+| 1055 | var | [Suggestion.text](../Aim/Guide.swift#L1055) |
+| 1069 | struct | [Guidance](../Aim/Guide.swift#L1069) |
+| 1070 | enum | [Guidance.State](../Aim/Guide.swift#L1070) |
+| 1070 | case | [Guidance.State.aligning](../Aim/Guide.swift#L1070) |
+| 1070 | case | [Guidance.State.evaluating](../Aim/Guide.swift#L1070) |
+| 1070 | case | [Guidance.State.lost](../Aim/Guide.swift#L1070) |
+| 1070 | case | [Guidance.State.moving](../Aim/Guide.swift#L1070) |
+| 1070 | case | [Guidance.State.ready](../Aim/Guide.swift#L1070) |
+| 1070 | case | [Guidance.State.replan](../Aim/Guide.swift#L1070) |
+| 1071 | let | [Guidance.state](../Aim/Guide.swift#L1071) |
+| 1072 | let | [Guidance.matches](../Aim/Guide.swift#L1072) |
+| 1073 | var | [Guidance.suggestion](../Aim/Guide.swift#L1073) |
+| 1074 | var | [Guidance.detail](../Aim/Guide.swift#L1074) |
+| 1075 | var | [Guidance.ready](../Aim/Guide.swift#L1075) |
+| 1078 | extension | [ShotPlan](../Aim/Guide.swift#L1078) |
+| 1079 | func | [ShotPlan.evaluate(pair:placement:pose:live:stable:level:cameraReady:roll:)](../Aim/Guide.swift#L1079) |
 
 </details>
 
@@ -737,13 +731,13 @@
 | 99 | extension | [Camera](../Aim/Replay.swift#L99) |
 | 100 | func | [Camera.replayImage(_:)](../Aim/Replay.swift#L100) |
 | 107 | func | [Camera.setupReplay()](../Aim/Replay.swift#L107) |
-| 117 | func | [Camera.replaySubject(_:)](../Aim/Replay.swift#L117) |
-| 124 | func | [Camera.resetReplay()](../Aim/Replay.swift#L124) |
-| 139 | func | [Camera.replayRecommend(_:)](../Aim/Replay.swift#L139) |
-| 183 | func | [Camera.replayPick(_:)](../Aim/Replay.swift#L183) |
-| 191 | func | [Camera.replayStep()](../Aim/Replay.swift#L191) |
-| 197 | func | [Camera.replayTick()](../Aim/Replay.swift#L197) |
-| 210 | func | [Camera.replayCapture()](../Aim/Replay.swift#L210) |
+| 119 | func | [Camera.replaySubject(_:)](../Aim/Replay.swift#L119) |
+| 126 | func | [Camera.resetReplay()](../Aim/Replay.swift#L126) |
+| 141 | func | [Camera.replayRecommend(_:)](../Aim/Replay.swift#L141) |
+| 185 | func | [Camera.replayPick(_:)](../Aim/Replay.swift#L185) |
+| 193 | func | [Camera.replayStep()](../Aim/Replay.swift#L193) |
+| 199 | func | [Camera.replayTick()](../Aim/Replay.swift#L199) |
+| 212 | func | [Camera.replayCapture()](../Aim/Replay.swift#L212) |
 
 </details>
 
@@ -1263,7 +1257,7 @@
 
 ### [Tests/main.swift](../Tests/main.swift)
 
-<details><summary>49 个声明</summary>
+<details><summary>45 个声明</summary>
 
 | 行 | 类型 | 声明 |
 | ---: | --- | --- |
@@ -1281,41 +1275,37 @@
 | 47 | let | [wideScout](../Tests/main.swift#L47) |
 | 48 | let | [normalScout](../Tests/main.swift#L48) |
 | 49 | let | [mainWindow](../Tests/main.swift#L49) |
-| 61 | let | [manualRange](../Tests/main.swift#L61) |
-| 62 | let | [manualMain](../Tests/main.swift#L62) |
-| 63 | let | [halfFrame](../Tests/main.swift#L63) |
-| 67 | let | [manualWide](../Tests/main.swift#L67) |
-| 92 | extension | [ShotPlan](../Tests/main.swift#L92) |
-| 93 | func | [ShotPlan.sample(pose:box:isFace:live:)](../Tests/main.swift#L93) |
-| 98 | let | [shot](../Tests/main.swift#L98) |
-| 101 | let | [turned](../Tests/main.swift#L101) |
-| 103 | let | [backToWide](../Tests/main.swift#L103) |
-| 111 | let | [portrait](../Tests/main.swift#L111) |
-| 114 | let | [fixed](../Tests/main.swift#L114) |
-| 117 | let | [scenePlan](../Tests/main.swift#L117) |
-| 123 | func | [scene(_:)](../Tests/main.swift#L123) |
-| 128 | var | [failed](../Tests/main.swift#L128) |
-| 129 | func | [check(_:_:_:person:secondary:)](../Tests/main.swift#L129) |
-| 149 | let | [body](../Tests/main.swift#L149) |
-| 150 | let | [head](../Tests/main.swift#L150) |
-| 155 | let | [diagonal](../Tests/main.swift#L155) |
-| 157 | let | [mountain](../Tests/main.swift#L157) |
-| 158 | let | [leftScene](../Tests/main.swift#L158) |
-| 159 | let | [rightScene](../Tests/main.swift#L159) |
-| 179 | let | [replyJSON](../Tests/main.swift#L179) |
-| 180 | let | [response](../Tests/main.swift#L180) |
-| 182 | let | [protected](../Tests/main.swift#L182) |
-| 184 | let | [imageCrop](../Tests/main.swift#L184) |
-| 193 | let | [testProbe](../Tests/main.swift#L193) |
-| 195 | let | [modelData](../Tests/main.swift#L195) |
-| 197 | let | [customID](../Tests/main.swift#L197) |
-| 198 | let | [customProbe](../Tests/main.swift#L198) |
-| 200 | let | [customData](../Tests/main.swift#L200) |
-| 261 | let | [primaryFace](../Tests/main.swift#L261) |
-| 262 | var | [backlit](../Tests/main.swift#L262) |
-| 264 | let | [reading](../Tests/main.swift#L264) |
-| 267 | let | [reversePose](../Tests/main.swift#L267) |
-| 270 | let | [requestWithLens](../Tests/main.swift#L270) |
+| 81 | extension | [ShotPlan](../Tests/main.swift#L81) |
+| 82 | func | [ShotPlan.sample(pose:box:isFace:live:)](../Tests/main.swift#L82) |
+| 87 | let | [shot](../Tests/main.swift#L87) |
+| 90 | let | [turned](../Tests/main.swift#L90) |
+| 92 | let | [backToWide](../Tests/main.swift#L92) |
+| 100 | let | [portrait](../Tests/main.swift#L100) |
+| 103 | let | [fixed](../Tests/main.swift#L103) |
+| 106 | let | [scenePlan](../Tests/main.swift#L106) |
+| 112 | func | [scene(_:)](../Tests/main.swift#L112) |
+| 117 | var | [failed](../Tests/main.swift#L117) |
+| 118 | func | [check(_:_:_:person:secondary:)](../Tests/main.swift#L118) |
+| 138 | let | [body](../Tests/main.swift#L138) |
+| 139 | let | [head](../Tests/main.swift#L139) |
+| 144 | let | [diagonal](../Tests/main.swift#L144) |
+| 146 | let | [mountain](../Tests/main.swift#L146) |
+| 147 | let | [leftScene](../Tests/main.swift#L147) |
+| 148 | let | [rightScene](../Tests/main.swift#L148) |
+| 168 | let | [replyJSON](../Tests/main.swift#L168) |
+| 169 | let | [response](../Tests/main.swift#L169) |
+| 171 | let | [protected](../Tests/main.swift#L171) |
+| 173 | let | [imageCrop](../Tests/main.swift#L173) |
+| 182 | let | [testProbe](../Tests/main.swift#L182) |
+| 184 | let | [modelData](../Tests/main.swift#L184) |
+| 186 | let | [customID](../Tests/main.swift#L186) |
+| 187 | let | [customProbe](../Tests/main.swift#L187) |
+| 189 | let | [customData](../Tests/main.swift#L189) |
+| 250 | let | [primaryFace](../Tests/main.swift#L250) |
+| 251 | var | [backlit](../Tests/main.swift#L251) |
+| 253 | let | [reading](../Tests/main.swift#L253) |
+| 256 | let | [reversePose](../Tests/main.swift#L256) |
+| 259 | let | [requestWithLens](../Tests/main.swift#L259) |
 
 </details>
 
