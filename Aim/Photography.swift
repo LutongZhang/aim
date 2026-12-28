@@ -845,8 +845,43 @@ struct LocalScene {
 // Shared by the view controller and real-photo replay. The score belongs to
 // the actual candidate pixels; aliases for the same crop reuse its evaluation.
 extension LocalScene {
+    static let visibleCardCount = 3, maxRecommendations = 5
     struct Choice {
         let framing:Framing, score:Float, image:CGImage, plan:PhotoPlan
+    }
+    // Input is already ranked. Only the shortlist is capped; hidden candidates
+    // are still available for review without repeating an aesthetics request.
+    static func selectCards(_ ordered:[Choice],scout:Scout,tapped:Bool) -> [Choice] {
+        let styleLimit = tapped ? 2 : 1
+        func accepts(_ item:Choice,after shown:[Choice]) -> Bool {
+            var same = 0
+            for card in shown {
+                if card.framing.similar(to:item.framing) {return false}
+                if card.framing.title == item.framing.title {
+                    same += 1
+                    if same >= styleLimit {return false}
+                }
+            }
+            return true
+        }
+        var best = [Choice]()
+        func fill(to limit:Int) {
+            for item in ordered {
+                if best.count == limit {break}
+                if accepts(item,after:best) {best.append(item)}
+            }
+        }
+        if !tapped && scout.ultra {
+            // Keep the existing main-lens preference on the first screen.
+            fill(to:visibleCardCount)
+            if let last=best.last,best.allSatisfy({scout.needsUltra($0.framing)}) {
+                let keep=Array(best.prefix(visibleCardCount-1))
+                if let main=ordered.first(where:{!scout.needsUltra($0.framing) &&
+                    $0.score >= last.score-0.12 && accepts($0,after:keep)}) {best=keep+[main]}
+            }
+        }
+        fill(to:maxRecommendations)
+        return best
     }
     func ranked(snapshot:CGImage, ci:CIContext, grid:SceneGrid, body:CGRect?, marks:[CGRect],
                 portrait:PortraitReading?, scout:Scout, tapped:Bool,
@@ -914,17 +949,7 @@ extension LocalScene {
                 ordered.insert(base,at:0)
             }
         }
-        var best = [Choice]()
-        for item in ordered {
-            if best.contains(where:{(!tapped && $0.framing.title == item.framing.title) || $0.framing.similar(to:item.framing)}) {continue}
-            best.append(item)
-            if best.count == 3 {break}
-        }
-        if !tapped,scout.ultra,best.allSatisfy({scout.needsUltra($0.framing)}),let last = best.last,
-           let main = ordered.first(where:{!scout.needsUltra($0.framing)}),main.score >= last.score-0.12 {
-            if best.count == 3 {best.removeLast()}
-            best.append(main)
-        }
+        let best = Self.selectCards(ordered,scout:scout,tapped:tapped)
         var pool = best
         for item in ordered where pool.count < 6 && !pool.contains(where:{$0.framing.similar(to:item.framing)}) {
             pool.append(item)

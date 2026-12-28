@@ -73,6 +73,10 @@ struct TapFrame {
         SubjectSeed.detect(image,frame:scout,faces:faces,bodies:bodies,pets:pets,tap:point,prior:prior)
     }
 }
+if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--style-study" {
+    try StyleStudy.run()
+    exit(0)
+}
 if CommandLine.arguments.dropFirst().first == "--tap-shot" {
     try runShots()
     exit(0)

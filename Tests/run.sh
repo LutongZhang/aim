@@ -2,7 +2,11 @@
 set -euo pipefail
 if [[ -n "${AIM_MEDIA:-}" && "$AIM_MEDIA" != /* ]]; then AIM_MEDIA="$PWD/$AIM_MEDIA"; fi
 cd "$(dirname "$0")/.."
-if [[ "${1:-}" == "--subject" || "${1:-}" == "--tap" || "${1:-}" == "--tap-shot" || "${1:-}" == "--tap-modes" || "${1:-}" == "--tap-ai-prepare" || "${1:-}" == "--tap-ai-evaluate" || "${1:-}" == --discover-ai-* ]]; then
+if [[ "${1:-}" == "--style-study" && "$#" -ne 2 ]]; then
+  echo 'Usage: ./Tests/run.sh --style-study OUTPUT.json' >&2
+  exit 2
+fi
+if [[ "${1:-}" == "--style-study" || "${1:-}" == "--subject" || "${1:-}" == "--tap" || "${1:-}" == "--tap-shot" || "${1:-}" == "--tap-modes" || "${1:-}" == "--tap-ai-prepare" || "${1:-}" == "--tap-ai-evaluate" || "${1:-}" == --discover-ai-* ]]; then
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   sources=(Tests/Subject/main.swift)

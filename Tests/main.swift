@@ -67,6 +67,28 @@ precondition(!halfFrame.matchesFieldOfView(manualMain.achievableSide(halfFrame,m
 let manualWide = Scout(ultra:true,span:1,mainSpan:0.75,aspect:0.75,pose:nil,sourceZoom:1.5)
 precondition(manualWide.achievableSide(.full,main:manualRange,wide:manualRange) == 1)
 precondition(manualWide.achievableSide(halfFrame,main:manualRange,wide:manualRange) == 0.5)
+do {
+    let scene=LocalScene(primary:.init(kind:.object,box:middle,label:"主体"),background:[])
+    let image=CGContext(data:nil,width:1,height:1,bitsPerComponent:8,bytesPerRow:1,
+        space:CGColorSpaceCreateDeviceGray(),bitmapInfo:0)!.makeImage()!
+    func card(_ name:String,_ x:CGFloat,_ y:CGFloat,_ side:CGFloat,_ score:Float)->LocalScene.Choice {
+        let f=Framing(title:name,rect:CGRect(x:x,y:y,width:side,height:side))
+        return .init(framing:f,score:score,image:image,plan:scene.plan(f,score:score)!)
+    }
+    let tight=card("主体取景",0.25,0.25,0.5,0.90), medium=card("主体取景",0.125,0.125,0.75,0.89)
+    let wide=card("主体取景",0,0,1,0.88), sameView=card("中心构图",0.25,0.25,0.5,0.87)
+    let landscape=card("人小景大",0,0,1,0.86), left=card("留白构图",0,0.25,0.625,0.85)
+    let right=card("对角呼应",0.375,0.125,0.625,0.84), main=card("三分法",0.125,0.125,0.5,0.83)
+    let selected=LocalScene.selectCards([tight,medium,wide,sameView,landscape,left,right,main],scout:normalScout,tapped:true)
+    precondition(selected.map(\.framing.title)==["主体取景","主体取景","人小景大","留白构图","对角呼应"])
+    precondition(LocalScene.selectCards([tight,medium,wide],scout:normalScout,tapped:true).count==2)
+    // An otherwise appealing main-lens card with the same style as the first
+    // ultra-wide one must not bypass deduplication when filling the first screen.
+    let auto=LocalScene.selectCards([medium,left,landscape,tight,main,right],scout:wideScout,tapped:false)
+    precondition(auto.prefix(3).map(\.framing.title)==["主体取景","留白构图","三分法"])
+    precondition(Set(auto.map(\.framing.title)).count==auto.count && auto.count==5)
+    print("Local cards: five slots, per-style caps, overlapping windows and ultra-wide substitution OK")
+}
 extension ShotPlan {
     func sample(pose:simd_quatd?,box:CGRect?,isFace:Bool,live:[UInt8] = []) -> Guidance {
         evaluate(pair:frames(pose:pose,box:box,isFace:isFace,placement:nil),

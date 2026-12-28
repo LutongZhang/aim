@@ -65,7 +65,7 @@ func modeSelections(_ c:TapCase,scene:LocalScene,shown:[LocalScene.Choice],eligi
     var rows = shown.enumerated().map {i,v in ModeSelection(title:v.framing.title,source:"推荐",rank:i+1,note:"界面可选",choice:v)}
     for name in tapModes {
         if !rows.contains(where:{$0.title == name}),let v = eligible.first(where:{$0.framing.title == name}) {
-            rows.append(.init(title:name,source:"强选候选",rank:0,note:"已通过产品筛选，未进前三；选择该模式排序最高的有效方案。",choice:v))
+            rows.append(.init(title:name,source:"强选候选",rank:0,note:"已通过产品筛选，未进入推荐卡；选择该模式排序最高的有效方案。",choice:v))
         }
         guard let ref = referenceWindows[c.name]?.first(where:{$0.title == name}) else {continue}
         let selected = rows.filter{$0.title == name}

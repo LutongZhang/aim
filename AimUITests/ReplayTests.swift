@@ -66,6 +66,30 @@ final class ReplayTests:XCTestCase {
         XCTAssertFalse(app.buttons["option0"].exists)
         XCTAssertFalse(app.images["referenceThumbnail"].exists)
     }
+    func testLocalCardsScrollWithoutMovingActions() {
+        let app=start()
+        let cards=app.scrollViews["compositionCards"], first=app.buttons["option0"]
+        let fourth=app.buttons["option3"], fifth=app.buttons["option4"]
+        let exit=app.buttons["exit"], again=app.buttons["recommend"]
+        XCTAssertTrue(first.waitForExistence(timeout:5))
+        XCTAssertTrue(first.isHittable && app.buttons["option2"].isHittable)
+        XCTAssertFalse(fourth.isHittable || fifth.isHittable)
+        let exitX=exit.frame.midX, againX=again.frame.midX
+        cards.swipeLeft()
+        XCTAssertTrue(fourth.isHittable && fifth.isHittable)
+        XCTAssertTrue(exit.isHittable && again.isHittable)
+        XCTAssertEqual(exit.frame.midX,exitX,accuracy:1)
+        XCTAssertEqual(again.frame.midX,againX,accuracy:1)
+        fourth.tap()
+        XCTAssertTrue(fourth.isSelected)
+        fifth.tap()
+        XCTAssertTrue(fifth.isSelected && !fourth.isSelected)
+        XCTAssertTrue(app.images["referenceThumbnail"].exists)
+        again.tap()
+        XCTAssertTrue(first.isHittable && !fifth.isHittable)
+        exit.tap()
+        XCTAssertFalse(first.exists || fifth.exists)
+    }
     func testDiscoveryAndManualIntent() {
         let app=XCUIApplication()
         app.launchArguments=["-aimReplay","-aiComposition","YES"]

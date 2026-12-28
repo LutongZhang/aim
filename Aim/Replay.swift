@@ -141,7 +141,10 @@ extension Camera {
         resetReplay()
         let reference = replay.scout
         scout = reference
-        if mode.usesAI,let sample=ReplayCamera.pairedPlan() {
+        if mode.usesAI {
+            guard let sample=ReplayCamera.pairedPlan() else {
+                publishDirect([],model:"模拟响应",issue:"模拟 AI 方案无效");return
+            }
             // Deterministic screen/selection fixture. Real Vision and provider
             // nominations are tested separately on the photographed scenes.
             let all=sample.visual.anchors
@@ -161,12 +164,21 @@ extension Camera {
             publishDirect([Option(framing:plan.framing,score:90,thumbnail:replayImage(replay.pixels),plan:plan)],model:"模拟响应")
             return
         }
-        let list = ReplayCamera.proposals().map { f -> Option in
+        // Five fixed local crops exercise the real scroll/selection controls.
+        // The AI fixtures above keep their independent three-plan limit.
+        let localFrames = ReplayCamera.proposals() + [
+            Framing(title:"左侧山脊",rect:CGRect(x:0.03,y:0.32,width:0.5,height:0.5)),
+            Framing(title:"右侧湖岸",rect:CGRect(x:0.48,y:0.40,width:0.5,height:0.5))
+        ]
+        let list = localFrames.map { f -> Option in
             let cg = replayView.image!.cgImage!
             let r = f.rect.applying(CGAffineTransform(scaleX:CGFloat(cg.width),y:CGFloat(cg.height))).integral
             return Option(framing:f,score:0,thumbnail:UIImage(cgImage:cg.cropping(to:r)!))
         }
-        publishDirect(list,model:"模拟响应")
+        localList=list
+        pool=list
+        renderOptions(list,forPlacement:false,reviewed:false)
+        status.text="本地推荐 · 点选构图"
     }
     func replayPick(_ item:Option) {
         guard let scout else {return}

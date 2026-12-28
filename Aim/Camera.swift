@@ -473,7 +473,7 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         placeButton.layer.cornerRadius = 10
         placeButton.backgroundColor = .secondarySystemFill
         placeButton.addTarget(self,action:#selector(planShot),for:.touchUpInside)
-        strip.addArrangedSubview(placeButton)
+        actionStrip.addArrangedSubview(placeButton)
         frame.clipsToBounds = true
         for l in [guideShadow,guideLines,border,outline,ghost,portraitMarks] {
             l.lineCap = .round
@@ -1060,9 +1060,9 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     }
     var revision = 0
     var options = [Option]()
-    let strip = UIStackView()
+    let cardScroll = UIScrollView(), actionStrip = UIStackView()
     let suggest = UIButton(type:.system), reset = UIButton(type:.system)
-    let tiles = (0..<3).map { _ in UIButton() }
+    let tiles = (0..<LocalScene.maxRecommendations).map { _ in UIButton() }
 
     let aiSwitch = UISwitch()
     let aiLabel = UILabel()
@@ -1099,7 +1099,8 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         composeButton.isEnabled = enabled
         compareButton.isEnabled = enabled
         shutter.isEnabled = enabled
-        strip.isUserInteractionEnabled = enabled
+        cardScroll.isUserInteractionEnabled = enabled
+        actionStrip.isUserInteractionEnabled = enabled
         aiSwitch.isEnabled = enabled
         shutter.alpha = enabled ? 1 : 0.45
     }
@@ -1159,11 +1160,16 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
 
     func configureStrip() {
         frame.clipsToBounds = true
-        strip.overrideUserInterfaceStyle = .dark
-        strip.axis = .horizontal
-        strip.distribution = .fillEqually
-        strip.spacing = 6
-        view.addSubview(strip)
+        actionStrip.overrideUserInterfaceStyle = .dark
+        actionStrip.axis = .horizontal
+        actionStrip.distribution = .fillEqually
+        actionStrip.spacing = 6
+        view.addSubview(actionStrip)
+        cardScroll.overrideUserInterfaceStyle = .dark
+        cardScroll.contentInsetAdjustmentBehavior = .never
+        cardScroll.showsVerticalScrollIndicator = false
+        cardScroll.accessibilityIdentifier = "compositionCards"
+        view.addSubview(cardScroll)
         for (i,tile) in tiles.enumerated() {
             tile.tag = i
             tile.layer.cornerRadius = 9
@@ -1174,14 +1180,14 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
             tile.contentVerticalAlignment = .bottom
             tile.addTarget(self,action:#selector(pick(_:)),for:.touchUpInside)
             tile.isHidden = true
-            strip.addArrangedSubview(tile)
+            cardScroll.addSubview(tile)
         }
         for b in [reset,suggest] {
             b.titleLabel?.font = .boldSystemFont(ofSize:14)
             b.tintColor = .white
             b.layer.cornerRadius = 10
             b.backgroundColor = .secondarySystemFill
-            strip.addArrangedSubview(b)
+            actionStrip.addArrangedSubview(b)
         }
         reset.setTitle("退出",for:.normal)
         reset.isHidden = true
@@ -1197,6 +1203,8 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         for tile in tiles where tile.tag < options.count {
             tile.layer.borderColor = UIColor.systemYellow.cgColor
             tile.layer.borderWidth = picked == tile.tag ? 3 : 0
+            if picked == tile.tag {tile.accessibilityTraits.insert(.selected)}
+            else {tile.accessibilityTraits.remove(.selected)}
         }
     }
     @objc func cancelSelection() {
@@ -1506,6 +1514,9 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
     }
     func renderOptions(_ result:[Option],forPlacement:Bool,reviewed:Bool){
         self.options = result
+        // A replacement list (including a switch between AI and local) starts
+        // at the best card; tapping a card keeps the user's scroll position.
+        cardScroll.setContentOffset(.zero,animated:false)
         shotReason.text=result.first?.plan?.reason
         shotReason.isHidden=result.first?.plan?.subjectIds == nil
         if selectedSubject?.userSelected==true && !forPlacement {reset.setTitle("取消点选",for:.normal)}
@@ -1553,6 +1564,10 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
             } else {tile.accessibilityLabel=nil;tile.accessibilityHint=nil}
         }
         self.positionPreview()
+        if result.count > LocalScene.visibleCardCount {
+            view.layoutIfNeeded()
+            cardScroll.flashScrollIndicators()
+        }
     }
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -1637,13 +1652,12 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         if steering == nil,let seed = selectedSubject,!outline.isHidden {showSubject(seed)}
         positionPreview()
         if !guideSegments.isEmpty {layoutGuides()}
-        let stripWidth = options.isEmpty ? w : min(w,66 * CGFloat(options.count+2) + 6 * CGFloat(options.count+1))
         composeButton.frame = CGRect(x:frame.frame.minX+10,y:frame.frame.minY+10,width:80,height:40)
         compareButton.frame = CGRect(x:frame.frame.minX+10,y:frame.frame.minY+10,width:80,height:40)
         referenceThumbnail.frame = CGRect(x:frame.frame.maxX-67,y:frame.frame.minY+10,width:57,height:76)
         shotReason.frame=CGRect(x:frame.frame.minX+12,y:frame.frame.minY+90,width:w-24,height:38)
         review.frame = CGRect(x:frame.frame.maxX-96,y:frame.frame.minY+10,width:86,height:40)
-        strip.frame = CGRect(x:r.midX-stripWidth/2,y:frame.frame.maxY+7,width:stripWidth,height:66)
+        layoutOptionStrip(width:w,midX:r.midX,y:frame.frame.maxY+7)
         level.frame = CGRect(x:r.midX-112,y:frame.frame.maxY-54,width:224,height:36)
         status.frame = CGRect(x:0,y:frame.frame.minY-48,width:r.width,height:46)
         let right = r.midX + r.width*0.33
@@ -1651,6 +1665,21 @@ final class Camera: UIViewController, AVCaptureVideoDataOutputSampleBufferDelega
         aiLabel.frame = CGRect(x:right-42,y:frame.frame.maxY+90,width:84,height:20)
         lensLabel.frame = CGRect(x:r.midX-46,y:frame.frame.minY+15,width:92,height:30)
         shutter.frame = CGRect(x:r.midX-34,y:frame.frame.maxY+84,width:68,height:68)
+    }
+    private func layoutOptionStrip(width:CGFloat,midX:CGFloat,y:CGFloat) {
+        let visible = min(options.count,LocalScene.visibleCardCount)
+        let buttons = actionStrip.arrangedSubviews.filter{!$0.isHidden}.count
+        let slots = CGFloat(max(1,visible+buttons)),gap = actionStrip.spacing
+        let rowWidth = visible == 0 ? width:min(width,slots*(66+gap)-gap)
+        let step = (rowWidth+gap)/slots, left = midX-rowWidth/2
+        let actionsX = CGFloat(visible)*step
+        cardScroll.isHidden = visible == 0
+        cardScroll.frame = CGRect(x:left,y:y,width:max(0,actionsX-gap),height:66)
+        for tile in tiles where tile.tag < options.count {
+            tile.frame = CGRect(x:CGFloat(tile.tag)*step,y:0,width:max(0,step-gap),height:66)
+        }
+        cardScroll.contentSize = CGSize(width:max(0,CGFloat(options.count)*step-gap),height:66)
+        actionStrip.frame = CGRect(x:left+actionsX,y:y,width:rowWidth-actionsX,height:66)
     }
     func show(_ message:String) { DispatchQueue.main.async { self.status.text = message } }
     @objc func start() { queue.async {
