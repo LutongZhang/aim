@@ -1,6 +1,7 @@
 import CoreImage
 import Foundation
 import ImageIO
+import simd
 import Vision
 
 // Each row is a fresh click. The expected box (left, top, right, bottom)
@@ -52,6 +53,12 @@ func load(_ file:String) throws -> CGImage {
 }
 struct TapFrame {
     let scout:Scout, image:CIImage, handler:VNImageRequestHandler
+    // One photograph has no motion sequence. Only the local optical replay uses
+    // this explicit, initially level virtual camera; cloud/flat controls keep their original inputs.
+    var levelScout:Scout {
+        Scout(ultra:scout.ultra,span:scout.span,mainSpan:scout.mainSpan,aspect:scout.aspect,
+              pose:simd_quatd(ix:0,iy:0,iz:0,r:1),luma:scout.luma,gravity:SIMD3(0,-1,0))
+    }
     let faces,bodies:[CGRect],pets:[PetDetection]
     init(_ photo:CGImage,bodyThreshold:Float = 0.5) throws {
         image = CIImage(cgImage:photo)

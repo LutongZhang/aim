@@ -1,6 +1,7 @@
 import simd
 import Foundation
 import CoreGraphics
+import CoreImage
 for (x,y,want) in [(0.1,0.5,"←"),(0.9,0.5,"→"),(0.5,0.1,"↑"),(0.5,0.9,"↓"),(0.5,0.5,"")] {
  var g = Guide()
  let b = CGRect(x:x-0.05,y:y-0.05,width:0.1,height:0.1)
@@ -51,11 +52,53 @@ precondition(wideScout.needsUltra(.full) && !wideScout.needsUltra(mainWindow))
 precondition(!normalScout.needsUltra(.full))
 precondition(wideScout.needsUltra(Framing(title:"宽景",rect:CGRect(x:0,y:0,width:0.64,height:0.64))))
 precondition(Framing.candidates(subject:middle,face:false,grid:flat,mainSide:0.5).contains{$0.rect.width == 0.5})
-precondition(Scout.zoom(requested:1.7,ultra:true,limit:5,threshold:1,native:[]) == 1)
-precondition(Scout.zoom(requested:2.5,ultra:false,limit:5,threshold:1,native:[2]) == 2)
-precondition(Scout.zoom(requested:1.9,ultra:false,limit:5,threshold:1,native:[2]) == 1)
-precondition(Scout.zoom(requested:1.2,ultra:false,limit:1.1,threshold:2,native:[]) == 1.1)
-precondition(Scout.zoom(requested:1,ultra:false,limit:4,threshold:2,native:[2]) == 1)
+// iPhone pillow trial: the main lens spans 54.59% of the scout, while the
+// recommended golden-section crop keeps 73%. The old capture stayed at ultra 1×.
+do {
+    let scene=Scout(ultra:true,span:1,mainSpan:0.5459383574387671,aspect:0.75,pose:identity)
+    let main=Scout.LensRange(span:scene.mainSpan,maximum:4),wide=Scout.LensRange(span:1,maximum:2)
+    let card=Framing(title:"黄金分割",rect:CGRect(x:0.2445775,y:0.1347975,width:0.73,height:0.73))
+    let choices=scene.cropLenses(card,main:main,wide:wide)
+    precondition(choices.count==1 && choices[0].ultra && abs(choices[0].zoom-1.3698630137)<1e-8)
+    let applied=scene.readCrop(card,on:wide,actualZoom:choices[0].zoom,pixels:4032)!
+    precondition(abs(applied.actualWidth-0.73)<1e-10)
+    precondition(scene.readCrop(card,on:wide,actualZoom:1,pixels:4032)==nil) // unchanged or reset after selection
+    precondition(scene.readCrop(card,on:wide,actualZoom:1.35,pixels:4032)==nil) // old quality cap
+    precondition(scene.cropLenses(card,main:main,wide:.init(span:1,maximum:1.35)).isEmpty)
+    let narrow=Framing(title:"特写",rect:CGRect(x:0.3,y:0.3,width:0.4,height:0.4))
+    let wide3=Scout.LensRange(span:1,maximum:3)
+    let both=scene.cropLenses(narrow,main:main,wide:wide3)
+    precondition(both.map(\.ultra)==[false,true] && abs(both[0].zoom-scene.mainSpan/0.4)<1e-10)
+    precondition(scene.cropLenses(narrow,main:.init(span:scene.mainSpan,maximum:1),wide:wide3).map(\.ultra)==[true])
+    precondition(scene.cropLenses(.full,main:main,wide:.init(span:1,minimum:1.1,maximum:3)).isEmpty)
+    precondition(normalScout.cropLenses(narrow,main:nil,wide:wide3).isEmpty)
+    print("Crop optics OK: 0.73 -> ultra 1.369863×, verified 0.73 width; stale/clamped zoom rejected; main-first and fallback")
+}
+// Position references retain the conservative native/quality preference.
+precondition(Scout.referenceZoom(requested:1.7,ultra:true,limit:5,threshold:1,native:[]) == 1)
+precondition(Scout.referenceZoom(requested:2.5,ultra:false,limit:5,threshold:1,native:[2]) == 2)
+precondition(Scout.referenceZoom(requested:1.9,ultra:false,limit:5,threshold:1,native:[2]) == 1)
+precondition(Scout.referenceZoom(requested:1.2,ultra:false,limit:1.1,threshold:2,native:[]) == 1.1)
+precondition(Scout.referenceZoom(requested:1,ultra:false,limit:4,threshold:2,native:[]) == 1)
+do {
+    // A real crop can score well but it must not reach either the visible or
+    // reranking pool on a fixed 1× lens, regardless of who selected the subject.
+    let raw=CIImage(contentsOf:URL(fileURLWithPath:"TestAssets/StyleStudy/line.jpg"))!
+    let k=480/raw.extent.height, small=raw.transformed(by:.init(scaleX:k,y:k)),ci=CIContext()
+    let cg=ci.createCGImage(small,from:small.extent)!,grid=SceneGrid(snapshot:cg)
+    let scene=LocalScene(primary:.init(kind:.object,box:middle,label:"主体"),background:[])
+    let levelScout=Scout(ultra:false,span:normalScout.span,mainSpan:normalScout.mainSpan,aspect:normalScout.aspect,
+                         pose:identity,gravity:SIMD3(0,-1,0))
+    let fixed=Scout.LensRange(span:levelScout.span,maximum:1)
+    for tapped in [false,true] {
+        var tighter=false
+        let r=scene.ranked(snapshot:cg,ci:ci,grid:grid,body:nil,marks:[],portrait:nil,scout:levelScout,tapped:tapped,
+                           inspectCandidates:{proposed,_ in tighter=proposed.contains{$0.rect.width<1}},
+                           canFrame:{!normalScout.cropLenses($0,main:fixed,wide:nil).isEmpty})
+        precondition(tighter && r.best.count==1 && (r.best+r.pool).allSatisfy{$0.framing.rect == Framing.full.rect})
+    }
+    print("Ranked camera cards: fixed 1× never publishes an unreachable crop in automatic or tapped mode")
+}
 do {
     let scene=LocalScene(primary:.init(kind:.object,box:middle,label:"主体"),background:[])
     let image=CGContext(data:nil,width:1,height:1,bitsPerComponent:8,bytesPerRow:1,
@@ -184,15 +227,15 @@ precondition(testProbe.httpMethod=="GET" && testProbe.httpBody==nil && testProbe
 let modelData = try! JSONSerialization.data(withJSONObject:["id":PhoneAI.model])
 precondition(PhoneAI.decode(modelData,status:200,probe:true).1==nil)
 let customID = "custom-vision-2026"
-let customProbe = try! PhoneAI.request(key:"placeholder",mode:"probe",images:[],model:customID)
-precondition(customProbe.url?.lastPathComponent == customID)
+let customProbe = try! PhoneAI.request(key:"placeholder",mode:"probe",images:[],selection:.init(model:customID,effort:.maximum))
+precondition(customProbe.url?.lastPathComponent == customID && customProbe.httpMethod=="GET" && customProbe.httpBody==nil)
 let customData = try! JSONSerialization.data(withJSONObject:["id":customID])
 precondition(PhoneAI.decode(customData,status:200,probe:true,model:customID).1 == nil)
 precondition(PhoneAI.decode(modelData,status:200,probe:true,model:customID).1 != nil)
-for mode in ["compose","composition"] {
-    let request = try! PhoneAI.request(key:"placeholder",mode:mode,images:["AA=="],model:customID)
+for mode in ["compose","composition","placement"] {
+    let request = try! PhoneAI.request(key:"placeholder",mode:mode,images:["AA=="],selection:.init(model:customID,effort:.high))
     let body = try! JSONSerialization.jsonObject(with:request.httpBody!) as! [String:Any]
-    precondition(body["model"] as? String == customID)
+    precondition(body["model"] as? String == customID && body["reasoning"] as? [String:String] == ["effort":"high"])
 }
 for mode in ["compose","composition","placement"] {
     let images = mode=="compose" ? ["AA=="]:["AA==","AQ=="]
@@ -200,7 +243,7 @@ for mode in ["compose","composition","placement"] {
     precondition(request.url?.absoluteString=="https://api.openai.com/v1/responses" && request.httpMethod=="POST")
     precondition(request.value(forHTTPHeaderField:"Authorization")=="Bearer placeholder")
     let body = try! JSONSerialization.jsonObject(with:request.httpBody!) as! [String:Any]
-    precondition(body["store"] as? Bool == false && !String(decoding:request.httpBody!,as:UTF8.self).contains("placeholder"))
+    precondition(body["store"] as? Bool == false && body["reasoning"] == nil && !String(decoding:request.httpBody!,as:UTF8.self).contains("placeholder"))
     let input = (body["input"] as! [[String:Any]])[0]["content"] as! [[String:String]]
     precondition(input.dropFirst().compactMap{$0["image_url"]} == images.map{"data:image/jpeg;base64,"+$0})
     let text = mode=="compose" ? #"{"crops":[{"title":"中心","x":0,"y":0,"size":1}]}"# : #"{"order":[2,1]}"#
@@ -219,11 +262,39 @@ precondition(PhoneAI.decode(Data(#"{"error":{"code":"insufficient_quota"}}"#.utf
 precondition(PhoneAI.decode(Data(#"{"status":"completed","output":[{"content":[{"type":"refusal"}]}]}"#.utf8),status:200).1!.contains("拒绝"))
 print("PhoneAI OK")
 
+do {
+    let suite="aim.reasoning-test."+UUID().uuidString, settings=UserDefaults(suiteName:suite)!
+    defer {settings.removePersistentDomain(forName:suite)}
+    precondition(PhoneAI.Selection.saved(in:settings) == .init())
+    precondition(PhoneAI.Effort.choices(for:PhoneAI.model) == [.automatic,.low,.medium,.high,.xhigh,.maximum])
+    func wire(_ selection:PhoneAI.Selection)->String? {
+        let request=try! PhoneAI.request(key:"test-only",mode:"compose",images:["AA=="],selection:selection)
+        let body=try! JSONSerialization.jsonObject(with:request.httpBody!) as! [String:Any]
+        return (body["reasoning"] as? [String:String])?["effort"]
+    }
+    let astra=PhoneAI.Selection(effort:.maximum)
+    astra.save(in:settings)
+    precondition(wire(.saved(in:settings)) == "max")
+    for model in ["gpt-4o","gpt-4.1","gpt-4.1-mini-2025-04-14"] {
+        let other=PhoneAI.Selection(model:model,effort:.high)
+        other.save(in:settings)
+        precondition(other.effort == .automatic && wire(.saved(in:settings)) == nil)
+    }
+    precondition(PhoneAI.Selection.saved(for:astra.model,in:settings) == astra)
+    PhoneAI.Selection(model:customID,effort:.off).save(in:settings)
+    precondition(wire(.saved(in:settings)) == "none") // explicit off is distinct from model default
+    PhoneAI.Selection(model:customID).save(in:settings)
+    precondition(wire(.saved(in:settings)) == nil)
+    let unsupported=Data(#"{"error":{"code":"unsupported_value","param":"reasoning.effort"}}"#.utf8)
+    precondition(PhoneAI.decode(unsupported,status:400).1?.contains("模型默认") == true)
+    print("Reasoning effort OK: per-model persistence, inference bodies, model defaults, non-reasoning models and API rejection")
+}
+
 // Check the actual Responses API input assembled from each camera menu choice.
 // Neither tap state nor an incidental local detection may override that choice.
 do {
     let scout=Scout(ultra:false,span:0.75,mainSpan:0.75,aspect:0.75,pose:nil)
-    let lens=Scout.LensRange(limit:2,threshold:1.6,native:[2])
+    let lens=Scout.LensRange(span:scout.mainSpan,maximum:2)
     let car=LocalScene.Feature(kind:.object,box:CGRect(x:0.2,y:0.65,width:0.1,height:0.2),label:"车辆")
     for tapped in [false,true] {
         let original=SubjectSeed(feature:car,scout:scout,userSelected:tapped)
@@ -246,6 +317,58 @@ do {
     print("Recommendation modes OK: manual, automatic and missing subject; local does not request AI")
 }
 
+do {
+    let scout=Scout(ultra:false,span:0.75,mainSpan:0.75,aspect:0.75,pose:nil)
+    let lens=Scout.LensRange(span:scout.mainSpan,maximum:2)
+    let box=CGRect(x:0.25,y:0.3,width:0.18,height:0.20)
+    let subject=LocalScene.Feature(kind:.object,box:box,label:"花盆")
+    for mode in [RecommendationMode.currentSubject,.discover] {
+        let intent=mode.intent(scout:scout,main:lens,wide:nil,subject:subject,faces:[],bodies:[],pets:[],marks:[])!
+        let context=intent.context(angles:nil,portrait:nil)
+        var prompts=Set<String>()
+        for focus in PhotoProtocol.Focus.allCases {
+            let req=try PhoneAI.request(key:"fixture",mode:"compose",images:["AA=="],mainSide:0.6,context:context,
+                                        selection:.init(effort:.medium),focus:focus,preferredWidth:intent.preferredWidth(for:focus))
+            let body=try JSONSerialization.jsonObject(with:req.httpBody!) as! [String:Any]
+            let parts=(body["input"] as! [[String:Any]])[0]["content"] as! [[String:String]]
+            let prompt=parts[0]["text"]!
+            precondition(parts.count==2 && parts[1]["image_url"]=="data:image/jpeg;base64,AA==")
+            precondition(body["model"] as? String==PhoneAI.model && (body["reasoning"] as? [String:String])?["effort"]=="medium")
+            precondition(prompt.contains("at most ONE") && prompt.contains(context) && !prompt.contains("another wider option"))
+            if focus == .tight {precondition(prompt.contains("size near 0.50"))}
+            if focus == .environment {precondition(prompt.contains("size near 0.75"))}
+            prompts.insert(prompt)
+        }
+        precondition(prompts.count==3)
+    }
+    let fixed=RecommendationMode.currentSubject.intent(scout:scout,main:.init(span:scout.span,maximum:1),wide:nil,
+        subject:subject,faces:[],bodies:[],pets:[],marks:[])!
+    precondition(fixed.preferredWidth(for:.tight)==1 && fixed.preferredWidth(for:.environment)==1)
+    let nearFull=LocalScene.Feature(kind:.animal,box:CGRect(x:0.02,y:0.06,width:0.95,height:0.9),label:"猫",species:"cat")
+    let pet=RecommendationMode.currentSubject.intent(scout:scout,main:lens,wide:nil,subject:nearFull,faces:[],bodies:[],pets:[],marks:[])!
+    precondition(pet.preferredWidth(for:.tight)==1 && pet.preferredWidth(for:.environment)==1)
+
+    let pixel=CIImage(color:.black).cropped(to:CGRect(x:0,y:0,width:4,height:4))
+    let image=CIContext().createCGImage(pixel,from:pixel.extent)!
+    func card(_ side:CGFloat,offset:CGFloat=0,score:Float)->CompositionFrame.Card {
+        let framing=Framing(title:"花盆",rect:CGRect(x:0.1+offset,y:0.1,width:side,height:side))
+        let plan=LocalScene(primary:subject,background:[]).plan(framing,score:score)!
+        return .init(plan:plan,image:image,aesthetic:score,portrait:nil)
+    }
+    let first=card(0.5,score:0.26), similar=card(0.5,offset:0.01,score:0.8), wide=card(0.75,score:0.6)
+    var partial=CompositionBatch()
+    precondition(partial.receive(.environment,card:wide,issue:nil)==true && partial.pending.count==2)
+    precondition(partial.receive(.tight,card:first,issue:nil)==true)
+    precondition(partial.receive(.best,card:similar,issue:nil)==false)
+    precondition(partial.pending.isEmpty && partial.cards.map(\.plan.framing.rect.width)==[0.75,0.50])
+    precondition(partial.receive(.tight,card:wide,issue:nil)==nil)
+    var timeouts=CompositionBatch()
+    precondition(timeouts.receive(.best,card:nil,issue:"连接超时")==false && timeouts.pending.count==2)
+    precondition(timeouts.receive(.tight,card:first,issue:nil)==true)
+    precondition(timeouts.receive(.environment,card:nil,issue:"请求受限")==false)
+    precondition(timeouts.pending.isEmpty && timeouts.cards.count==1)
+    print("Parallel composition OK: one frame, three prompts, safe crop hints, stable early card, cross-reply deduplication and partial failure")
+}
 
 let primaryFace = CGRect(x:0.4,y:0.1,width:0.2,height:0.2)
 var backlit = [UInt8](repeating:170,count:SceneGrid.w*SceneGrid.h)

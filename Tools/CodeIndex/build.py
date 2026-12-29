@@ -9,17 +9,22 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Docs"
-APP = ["Aim/Camera.swift", "Aim/Composition.swift", "Aim/Photography.swift", "Aim/Guide.swift", "Aim/Replay.swift"]
+APP = ["Aim/Camera.swift", "Aim/Composition.swift", "Aim/Photography.swift", "Aim/LocalView.swift", "Aim/Guide.swift", "Aim/Replay.swift",
+       "Aim/FieldTest.swift", "Aim/FieldTrial.swift"]
 # These are reading paths, not a compiler-inferred synchronous call graph.
 ROUTES = [
     ("打开相机", ["App.application", "Camera.viewDidLoad", "Camera.setup", "Camera.captureOutput"]),
     ("点选红车 / 自动发现", ["Camera.selectSubject", "Camera.startPreview", "SubjectSeed.detect", "Camera.showSubject"]),
     ("稳住后推荐", ["Camera.chooseRecommendation", "Camera.recommend", "Camera.consume", "Camera.rank"]),
-    ("AI 提案到方案卡", ["CompositionFrame.context", "Camera.sendScene", "PhoneAI.request", "PhoneAI.decode", "CompositionFrame.cards", "Camera.renderOptions"]),
+    ("选择模型与思考强度", ["Camera.configureOpenAI", "PhoneAI.Effort.choices", "PhoneAI.Selection.save", "Camera.prepareRequest", "PhoneAI.request"]),
+    ("并发 AI 提案到方案卡", ["CompositionFrame.context", "CompositionFrame.preferredWidth", "Camera.sendScene", "Camera.startRequests", "PhoneAI.request", "CompositionFrame.cards", "CompositionBatch.receive", "Camera.receiveScene", "Camera.renderOptions"]),
     ("本地推荐 / AI 复评", ["LocalScene.select", "LocalScene.ranked", "Camera.sendReview"]),
+    ("本地转向、调平与预览", ["Camera.rank", "LocalView.init", "LocalView.render", "LocalScene.plan", "MultiGuide.update", "LocalView.error"]),
     ("推荐人物站位", ["Camera.planShot", "Camera.standingOptions", "Placement.views"]),
-    ("选卡、变焦、跟踪", ["Camera.pickConfirmed", "Camera.beginShot", "Scout.zoom", "AnchorTracker.update", "MultiGuide.update", "Camera.steer"]),
-    ("快门到相册", ["Camera.tap", "Camera.shoot", "Camera.photoOutput(_:didFinishProcessingPhoto:error:)"]),
+    ("选卡、变焦、跟踪", ["Camera.pickConfirmed", "Camera.beginShot", "Camera.prepareCrop", "Scout.cropLenses", "AnchorTracker.update", "MultiGuide.update", "Camera.steer"]),
+    ("普通物体失跟后找回", ["AnchorTracker.update", "ObjectTrack.measure", "SubjectSeed.foregroundBoxes", "ObjectTrack.appearance", "Camera.drawFrames"]),
+    ("快门到相册", ["Camera.tap", "Camera.shoot", "Camera.captureStill", "Camera.photoOutput(_:didFinishProcessingPhoto:error:)"]),
+    ("Debug 实拍记录", ["Camera.recordFieldSelection", "FieldTestController.selected", "FieldTestController.observed", "FieldTestController.capture", "Camera.tap", "FieldTestController.save", "FieldLibrary.save", "FieldTrial.archive"]),
     ("取消与过期回包", ["Camera.cancelSelection", "Camera.originalView", "Camera.revision", "Camera.stopReview"]),
     ("模拟器与实拍回放", ["Camera.replayRecommend", "Camera.replayTick", "ReplayTests.testDiscoveryAndManualIntent", "DiscoveryStudy.run", "AIStudy.evaluate"]),
 ]

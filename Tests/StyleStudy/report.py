@@ -15,6 +15,19 @@ def crop(im, win):
     w, h = im.size
     return im.crop((round(x*w), round(y*h), round((x+s)*w), round((y+s)*h)))
 
+def preview(im, card):
+    # Output square -> source quadrilateral, in normalized coordinates. QUAD
+    # uses bilinear interpolation of corner coordinates; the camera is projective.
+    (x0,y0),(x1,y1),(x2,y2),(x3,y3)=card["sourceCorners"]
+    i,j,k=x1-x2,x3-x2,x0-x1+x2-x3
+    l,m,n=y1-y2,y3-y2,y0-y1+y2-y3
+    den=i*m-j*l; g,h=(k*m-j*n)/den,(i*n-k*l)/den
+    w0,h0=im.size; side=card["window"][2]
+    w,hout=max(1,round(w0*side)),max(1,round(h0*side))
+    coeff=((x1*(1+g)-x0)*w0/w,(x3*(1+h)-x0)*w0/hout,x0*w0,
+           (y1*(1+g)-y0)*h0/w,(y3*(1+h)-y0)*h0/hout,y0*h0,g/w,h/hout)
+    return im.transform((w,hout),Image.Transform.PERSPECTIVE,coeff,Image.Resampling.BICUBIC)
+
 def img(im):
     im = im.copy()
     im.thumbnail((360,240))
@@ -58,7 +71,7 @@ page=['''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="vie
 body{background:#f5f5f1;color:#182c28;font:16px/1.55 system-ui;margin:auto;padding:2rem;max-width:1180px}h1,h2,h3{line-height:1.3}a{color:#17634f}small{color:#48625b}.item,table{background:white;border-radius:10px;padding:1em;margin:1em 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45em;border-bottom:1px solid #ddd}.strip{display:flex;gap:8px;flex-wrap:wrap}.strip figure{margin:0;width:min(23%,240px)}img{object-fit:contain;width:100%;height:150px;background:#eee}figcaption{font-size:.85rem}.hit{color:#067953;font-weight:700}.miss{color:#91482a}details{margin:.4em 0}nav a{margin-right:1em}@media(max-width:650px){body{padding:1rem}.strip figure{width:47%}img{height:120px}table{font-size:.8rem}}</style>
 <h1>Aim · 本地推荐能否选中典型构图？</h1>
 <p>9 种具名构图，各 2 个预标意图；另列「主体取景」「原景」。每例同图跑自动选主体和指定点选。黄金分割两例是实拍原片的受控裁图，其余直接使用实拍素材。标签在运行前定好，同图可有多种合理拍法；结果衡量目标标签召回，不是精确率或审美评价。</p>
-<p>主摄 1×、连续倍率质量上限 1.6×、支持 2×。调用产品主体识别、稳定帧复核和 LocalScene.ranked；不强选、不联网、不用测试标签给模型指定构图。保留原片宽高比，不模拟真机姿态、视频或 UI。原图和候选预览均可在本页离线查看。</p>''']
+<p>测试主摄支持 1×～2× 连续倍率，假设初始相机水平，按每张卡的目标朝向投影。调用产品主体识别、稳定帧复核和 LocalScene.ranked；不强选、不联网、不用测试标签给模型指定构图。保留原片宽高比；没有实测姿态、视频或真机快门。</p>''']
 page.append('<h2>先看结论</h2>')
 for m in ["自动","点选"]:
     rs=[r for r in rows if r["style"] not in ["主体取景","原景"] and r["mode"]==m]
@@ -83,15 +96,15 @@ for i,s in enumerate(styles):
             extra=("；与目标候选同框：第 "+"/".join(map(str,eq))+" 名") if eq else ""
             page.append('<b>'+esc(t["mode"])+'</b> · <span class="'+('hit' if rank(t) else 'miss')+'">'+outcome(t)+'</span>'+extra)
             pics=[(base,"题图"+("（受控裁图）" if r["window"]!=[0,0,1] else ""))]
-            pics.extend((crop(base,c["window"]),f'第 {j} 名 · {c["title"]}') for j,c in enumerate(t["cards"],1))
+            pics.extend((preview(base,c),f'第 {j} 名 · {c["title"]}') for j,c in enumerate(t["cards"],1))
             page.append('<div class="strip">'+''.join('<figure>'+img(im)+'<figcaption>'+esc(label)+'</figcaption></figure>' for im,label in pics)+'</div>')
-            if s=="黄金分割" and t["cards"]:
+            if s=="黄金分割" and t["cards"] and "knownCenter" in t["cards"][0]:
                 x,y=t["cards"][0]["knownCenter"]
                 page.append(f'<p>独立几何复核：按既有人工主体框计算，首选图中主体中心为 <b>({x:.3f}, {y:.3f})</b>。比较目标：{esc(r["why"])} 坐标按各自画宽、画高归一化，与自动模块选中哪块纹理无关。</p>')
             page.append('<details><summary>点选位置、实测主体和完整候选</summary>'+img(annotated(base,t))+'<p>绿框＝模型选中区域；黄圈＝本次点击。识别类别：'+esc(t.get("kind","无"))+'；生成：'+esc("、".join(t["generated"]))+'；合格：'+esc("、".join(t["eligible"]))+'</p></details>')
         license_name=esc(meta["license"])
         if meta.get("terms"): license_name='<a href="'+esc(meta["terms"])+'">'+license_name+'</a>'
-        page.append('<small><a href="'+esc(meta["source"])+'">'+esc(meta["title"])+'</a> · '+esc(meta["artist"])+' · '+license_name+' · 图片已缩放；推荐预览按产品返回框裁切。</small></section>')
+        page.append('<small><a href="'+esc(meta["source"])+'">'+esc(meta["title"])+'</a> · '+esc(meta["artist"])+' · '+license_name+' · 图片已缩放；推荐预览按产品返回的四角进行透视映射。</small></section>')
 (out/"REPORT.html").write_text('\n'.join(page)+"</html>")
 
 def pack():

@@ -30,7 +30,7 @@ enum StyleStudy {
                     }
                 }
                 let sceneMarks=marks+(current.isNull ? []:[current])
-                let lens=Scout.LensRange(limit:2,threshold:1.6,native:[2])
+                let lens=Scout.LensRange(span:src.scout.mainSpan,maximum:2)
                 for tapped in [false,true] {
                     let p=CGPoint(x:(c.tap[0]-w[0])/w[2],y:(c.tap[1]-w[1])/w[2])
                     let prior=src.pick(tapped ? p:nil).map{SubjectSeed(feature:$0,scout:src.scout,userSelected:tapped)}
@@ -49,21 +49,22 @@ enum StyleStudy {
                     let person=[PhotoPlan.Kind.face,.person].contains(f.kind) ? PortraitReading.measure(src.handler,box:b,isFace:f.kind == .face):nil
                     let body=stable.bodies.reduce(CGRect.null){$0.union($1)}
                     var eligible=[LocalScene.Choice]()
-                    let best=scene.ranked(snapshot:small,ci:ci,grid:SceneGrid(snapshot:small),body:body.isNull ? nil:body,marks:marks,portrait:person,scout:src.scout,tapped:tapped,inspectCandidates:{raw,valid in
+                    let best=scene.ranked(snapshot:small,ci:ci,grid:SceneGrid(snapshot:small),body:body.isNull ? nil:body,marks:marks,portrait:person,scout:src.levelScout,tapped:tapped,inspectCandidates:{raw,valid in
                         eligible=valid
                         row["generated"]=Set(raw.map(\.title)).sorted();row["eligible"]=Set(valid.map{$0.framing.title}).sorted()
-                    },availableSide:{src.scout.achievableSide($0,main:lens,wide:lens)}).best
+                    },canFrame:{!src.scout.cropLenses($0,main:lens,wide:nil).isEmpty}).best
                     let targets=eligible.filter{$0.framing.title==c.style}.map{$0.framing.rect}
                     row["equalFrameRanks"]=best.indices.filter{targets.contains(best[$0].framing.rect) || (c.style=="原景" && best[$0].framing.rect == Framing.full.rect)}.map{$0+1}
                     row["cards"]=best.map {choice -> [String:Any] in
                         let r=choice.framing.rect
                         var card:[String:Any]=["title":choice.framing.title,"window":[r.minX,r.minY,r.width],"score":choice.score]
+                        card["sourceCorners"]=choice.plan.localView?.sourceCorners.map{[$0.x,$0.y]}
                         if c.style=="黄金分割",let known=outdoorCases.first(where:{$0.file==c.file}) {
                             // Normalize the independent pre-existing subject box through the actual
                             // (pixel-rounded) input crop and the recommended window, after ranking.
                             let x=(known.expected.midX*CGFloat(original.width)-px.minX)/px.width
                             let y=(known.expected.midY*CGFloat(original.height)-px.minY)/px.height
-                            card["knownCenter"]=[(x-r.minX)/r.width,(y-r.minY)/r.height]
+                            if let p=choice.plan.localView?.project(CGPoint(x:x,y:y)) {card["knownCenter"]=[p.x,p.y]}
                         }
                         return card
                     }

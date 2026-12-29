@@ -41,7 +41,7 @@ preview 使用输入图归一化左上角 x、y 及宽高同比例 size，0.4 �
 
 pitch 和 roll 各自可为 null，表示自由。非空时 targetDeg 为绝对目标，toleranceDeg 是允许的双向误差 1 至 10 度。后摄光轴相对水平面的 pitch 范围为 −90 至 90，仰拍为正。摄影者看屏幕时手机顶部向右偏为正 roll，目标范围 −45 至 45。以目标减当前求剩余角，取最短旋转方向。重力不足以校平或姿态无效且有对应约束时返回 unknown。无角度约束时 geometry 通过。
 
-preferredZoom 是建议倍率，可空，已知时须来自 availableZooms。手机根据实际视场和画质选镜，切镜后重算投影与稳定时间。不要求倍率严格相等。
+preferredZoom 是机位参考的建议倍率，可空。对于可复现的裁切，镜头和倍率取决于摄像头实际视场及 preview.size；本地与 AI 卡在展示前核对可达性，切镜后和快门前回读校验。机位参考仍可按画质选择倍率。
 
 ### movement 移动建议
 
@@ -57,7 +57,7 @@ null 表示没有初始位移建议。一次只提供一个方向。lower、rais
 - matches 数组每项用 anchorId 标记目标。currentBox 是白框，丢失时省略。targetBox 是固定黄框。两者使用取景内容的归一化左上角和宽高。无主体时，白框显示原目标在当前视野的投影，超出视野后限制在边缘，黄框在中央。
 - matchScore 从 0 到 1，取中心接近度的 50%、交并比的 30% 和高度相似度的 20%。中心接近度为 max(0, 1 − 2 × 中心欧氏距离)，高度相似度为较小高度除以较大高度。匹配度控制黄框亮度和线宽，不能单独触发就绪。
 - aligned 表示该框已达标。首版要求中心每轴偏差不超过 4%，高度相对偏差不超过 12%，主体框有重叠。站位模式还检查全身上下边缘。画面水平、场景相似、稳定和相机就绪另行检查。背景证据不足时允许手动拍摄，不亮绿框。
-- suggestion 仅在调整时可选。required 固定为 false，删除建议不影响结果。pan 左右转镜头、tilt 上下俯仰、roll 转正、subject 移动人物、scale 放大或缩小主体，translate 为机位平移建议。direction 表示建议操作的方向，与屏幕上的白框运动方向可能相反。
+- suggestion 仅在调整时可选。required 固定为 false，删除建议不影响结果。pan 左右转镜头、tilt 上下俯仰、roll 转正、subject 移动人物、translate 平移机位。scale 表示主体占比需要调整：closer 提示把手机移近主体，farther 提示把手机移远；这条建议不会调整镜头倍率。direction 表示建议操作的方向，与屏幕上的白框运动方向可能相反。
 - 完整消息中的 provider 和 planId 绑定方案，sequence 为递增序号，stableMs 为连续稳定毫秒数。checks 下 visual、geometry、scene、cameraReady 分别表示视觉目标、几何约束、场景一致性、相机准备情况。每项取 pass、fail 或 unknown。ready 要求全部 pass、稳定至少 600 毫秒且必选目标已对齐。没有自动拍摄动作。
 
 ## 迁移和验证

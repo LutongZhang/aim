@@ -5,14 +5,15 @@
 - **典型照片的本地构图命中率**：覆盖 9 种具名拍法及 2 种通用取景，同图分别测试自动推荐和点选推荐。[逐图对照](StyleStudy/REPORT.html) · [素材及许可](StyleStudy/photos.zip) · [复现方法](StyleStudy/README.md)。
 
 - **只测点击识别单个主体**：`./Tests/run.sh --tap`。在[7 张真实照片上做 8 次独立点击](Subject/Tap/main.swift)，包括在同一张图分别点红车、灰车。每次只输入图片和归一化点击坐标，检查首次返回的类别、白框是否包含点击点，以及与人工标注框的交并比（IoU）。宠物和人物阈值为 0.80，普通物体沿用物体专项的 0.50；普通物体识别的是实例框，没有车型或品名输出。此入口不运行自动选主体、构图、追踪或 UI。
-- **点选 → 推荐 → 按提示拍摄**：`./Tests/run.sh --tap-shot /tmp/aim-tap-shots`，使用空的输出目录。对 10 张照片的 12 个点击走实际主体重识别、本地候选评分、第一推荐、跟踪器和就绪判断；另测纯色与空白天空两次点击。每张从真实像素重新检测，测试标注只用于验收。非原景从横向约 8% 偏移开始，每步只执行引导发出的方向；原景只检查静止就绪。输入是平面照片，镜头模型为 1× 主摄、连续质量倍率上限 1.6、另有 2× 档，不替代真机换镜、视差或快门成像测试。
-- [打开本轮原片与模拟成片偏好盲评](Subject/Tap/REVIEW.html) · [逐例机器测量](Subject/Tap/metrics.json)。先判断左、右或平局，再揭晓原图、修改前后首选与模拟成片。无改善可投平局，不能把 Vision 分当作人类投票。重新打包：`python3 Tests/Subject/Tap/review.py /tmp/aim-tap-shots /tmp/review.html`，可另传同口径的旧版结果目录。报告不联网。
+- **点选 → 推荐 → 按提示拍摄**：`./Tests/run.sh --tap-shot /tmp/aim-tap-shots`，使用空的输出目录。对 10 张照片的 12 个点击走实际主体重识别、本地候选评分、第一推荐、跟踪器和就绪判断；另测纯色与空白天空两次点击。假定原图拍摄时手机水平，测试主摄支持 1×～2× 连续倍率。非原景从目标一侧约 8% 画宽处开始，按提示旋转模拟相机，将原片投影到每一步的实测框和姿态所在的视角，再从像素重新检测；原景只检查静止就绪。标注只用于验收。12 个点击不代替真机换镜、视差或快门成像测试。
+- [此前矩形裁图版本的偏好盲评](Subject/Tap/REVIEW.html) · [对应机器测量](Subject/Tap/metrics.json)。先判断左、右或平局，再揭晓原图、修改前后首选与模拟成片。无改善可投平局，不能把 Vision 分当作人类投票。重新打包当前回放：`python3 Tests/Subject/Tap/review.py /tmp/aim-tap-shots /tmp/review.html`，可另传同口径的旧版结果目录。报告不联网。
 - **点选后逐模式实测（含强选）**：`./Tests/run.sh --tap-modes /tmp/aim-tap-modes`。每次使用空目录。9 种具名构图及「主体取景」「原景」按界面可选方案、强选已有候选、指定参考框分开统计。归档的[逐图对照](Subject/Modes/REPORT.html)是三张上限版本；新版最多五张，见[典型构图报告](StyleStudy/REPORT.html)。
 - **点选后由 OpenAI 独立推荐**：[真实模型结果与逐图报告](Subject/AI/REPORT.html)、[回放说明](Subject/AI/README.md)。已有回包可以离线复验；只有显式运行发送命令才会上传照片并产生 API 费用。
 - `./Tests/run.sh --subject` 运行[单主体选择、定位与追踪检查](Subject/README.md)。
 - `./Tests/run.sh --discovery` 运行[摄影发现专项](Discovery/README.md)，对照原图、本地候选与实验区域，打开[可视报告](Discovery/REPORT.html)。
 - `./Tests/run.sh --special` 运行[真实图片与视频专项用例](Special/README.md)，查看[逐项报告](Special/REPORT.md)。独立运行，未达标会返回非零。
 - `./Tests/run.sh --offline` 仅运行本地回归，不需要模拟器、API Key 或相机权限。
+- `./Tests/run.sh --field-test` 验证实拍组的选卡、AI 模型与强度、姿态和镜头数据，实际解包核对原景 / 推荐 / 成片的字节。还检查滚动保留 10 组、拒绝不完整写入、删除不影响已导出 ZIP 以及读取此前记录。该项包含在 `--offline` 中，使用已有 JPEG 做文件验证；真机操作见[项目说明](../README.md)。
 - `AIM_MEDIA=Tests/Replay/still.mp4 AIM_EXPECT_STILL=1 ./Tests/run.sh --offline` 用 FFmpeg 检查附带的静止视频。也可将 AIM_MEDIA 指向自己的照片或视频，非静止素材不要设置 AIM_EXPECT_STILL。文件只在本地取前 60 秒、按每秒 8 帧取样，检查亮度、稳定和背景相似性，不包含真实陀螺仪数据。
 - Xcode 选择 AimReplay 和一台 iPhone 模拟器，Command+U 运行 UI 测试，Command+R 交互回放。点「推荐构图」选择示例，再点「模拟转动」逐步执行提示。手动快门只保存到模拟器临时目录。真机使用 Aim 方案。
 - Codex 可通过已注册的 aim-mobilebuild 服务调用 list_sims 和 test_sim。其他 Mac 可用 `codex mcp add aim-mobilebuild -- npx -y mobilebuildmcp@2.7.1 mcp` 注册。脚本直接调用 Xcode 工具，不依赖 MCP。

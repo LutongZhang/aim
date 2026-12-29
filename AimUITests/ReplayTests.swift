@@ -45,6 +45,35 @@ final class ReplayTests:XCTestCase {
         XCTAssertTrue(app.buttons["option0"].waitForExistence(timeout:3))
         XCTAssertFalse(app.buttons["本地构图"].exists)
     }
+    func testReasoningEffortSettings() {
+        let app=XCUIApplication()
+        app.launchArguments=["-aimReplay","-aiComposition","NO","-openAIModel","gpt-6.3-astra"]
+        app.launch()
+        let open=app.descendants(matching:.any).matching(identifier:"aiSettings").firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout:10));open.tap()
+        let setup=app.alerts["AI 设置"],effort=setup.textFields["openAIReasoningEffort"]
+        XCTAssertTrue(effort.waitForExistence(timeout:3))
+        let original=effort.value as? String ?? "模型默认"
+        func choose(_ value:String) {
+            effort.tap()
+            let wheel=app.pickerWheels.firstMatch
+            XCTAssertTrue(wheel.waitForExistence(timeout:3));wheel.adjust(toPickerWheelValue:value)
+            XCTAssertEqual(effort.value as? String,value)
+        }
+        choose("高")
+        setup.buttons["保存并启用"].tap()
+        app.terminate();app.launch();open.tap()
+        XCTAssertEqual(effort.value as? String,"高")
+        choose("低")
+        setup.buttons["取消"].tap();open.tap()
+        XCTAssertEqual(effort.value as? String,"高")
+        let menu=setup.buttons["openAIModelMenu"]
+        menu.tap();app.buttons["gpt-4o"].tap()
+        XCTAssertFalse(effort.isEnabled)
+        menu.tap();app.buttons["gpt-6.3-astra"].tap()
+        XCTAssertTrue(effort.isEnabled);XCTAssertEqual(effort.value as? String,"高")
+        choose(original);setup.buttons["保存并启用"].tap()
+    }
     func testManualCapture() {
         let app = start()
         app.buttons["option0"].tap()

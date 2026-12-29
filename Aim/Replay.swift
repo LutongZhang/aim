@@ -17,6 +17,8 @@ struct ReplayCamera {
     static let origin = simd_quatd(ix:0,iy:0,iz:0,r:1)
     var pose = origin
     var span = 1.5
+    private(set) var lensZoom:CGFloat = 1
+    private(set) var usingUltra = true
     var changed = false
     var simulatePair = false
     var movedSubject = false
@@ -76,9 +78,13 @@ struct ReplayCamera {
         }
         return result
     }
-    var scout:Scout {Scout(ultra:true,span:span,mainSpan:0.75,aspect:0.75,pose:pose,luma:pixels)}
-    mutating func select(_ option:Framing,from ref:Scout) -> ShotPlan {
-        span = ref.needsUltra(option) ? ref.span : ref.mainSpan
+    var scout:Scout {Scout(ultra:usingUltra,span:span,mainSpan:0.75,aspect:0.75,pose:pose,luma:pixels,
+                           gravity:pose.inverse.act(SIMD3(0,-1,0)))}
+    mutating func select(_ option:Framing,from ref:Scout) -> ShotPlan? {
+        let main=Scout.LensRange(span:0.75,maximum:2),wide=Scout.LensRange(span:1.5,maximum:2)
+        guard let lens=ref.cropLenses(option,main:main,wide:wide).first else {return nil}
+        usingUltra=lens.ultra; lensZoom=lens.zoom
+        span = (usingUltra ? wide.span:main.span)/lensZoom
         return ShotPlan(scout:ref,frame:option,subject:nil,face:false,liveSpan:span)
     }
     mutating func follow(_ cue:String) {
@@ -184,9 +190,10 @@ extension Camera {
     }
     func replayPick(_ item:Option) {
         guard let scout else {return}
-        steering = replay.select(item.framing,from:scout)
+        guard let shot=replay.select(item.framing,from:scout) else {return}
+        steering = shot
         multiGuide = item.plan.map {MultiGuide($0)}
-        lensLabel.text = scout.needsUltra(item.framing) ? "模拟 0.5×" : "模拟 1×"
+        lensLabel.text = String(format:"模拟 %.2g×",Double(replay.lensZoom)*(replay.usingUltra ? 0.5:1))
         composeButton.isHidden = false
         replayTick()
     }
@@ -206,7 +213,7 @@ extension Camera {
             anchors = AnchorTracker(plan:plan,shot:shot).update(light:pixels,pose:replay.pose,faces:[],bodies:[replay.body])
         }
         for i in 0..<8 {
-            steer(nil,face:false,pose:replay.pose,adjusting:false,failed:false,light:pixels,time:Double(i)*0.125,anchors:anchors)
+            steer(nil,face:false,pose:replay.pose,cameraWaits:[],light:pixels,time:Double(i)*0.125,anchors:anchors)
         }
     }
     func replayCapture() {

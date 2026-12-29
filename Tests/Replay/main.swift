@@ -1,4 +1,5 @@
 import Foundation
+import CoreImage
 import simd
 let options = ReplayCamera.proposals()
 precondition(options.count == 3)
@@ -10,7 +11,7 @@ for i in 0...8 {
 }
 for (i,option) in options.enumerated() {
     var camera = ReplayCamera()
-    let target = camera.select(option,from:base)
+    let target = camera.select(option,from:base)!
     var turns = [String]()
     var success = false
     for _ in 0..<32 {
@@ -35,6 +36,87 @@ for (i,option) in options.enumerated() {
                                  stable:true,level:true,cameraReady:true).state == .replan)
 }
 print("Replay OK: 3 targets, 3 changed-background rejections")
+
+// A tilted source, rightward aim, and two different fields of view. The comparison
+// image is ray-traced from the scene itself, independently of Core Image's transform.
+do {
+    var original=ReplayCamera()
+    original.pose=simd_quatd(angle:0.21,axis:SIMD3(0,1,0))*simd_quatd(angle:-0.13,axis:SIMD3(0,0,1))
+    let ref=original.scout, f=Framing(title:"层次构图",rect:CGRect(x:0.33,y:0.22,width:0.54,height:0.54))
+    let view=LocalView(f,scout:ref)!
+    precondition(view.framing.rect==f.rect)
+    let expected=[CGPoint.zero,CGPoint(x:1,y:0),CGPoint(x:1,y:1),CGPoint(x:0,y:1)]
+    for (c,p) in zip(view.sourceCorners,expected) {
+        let q=view.project(c)!
+        precondition((0...1).contains(c.x) && (0...1).contains(c.y) && hypot(p.x-q.x,p.y-q.y)<1e-8)
+    }
+    let targetUp=view.pose.inverse.act(SIMD3(0,1,0))
+    precondition(abs(targetUp.x)<1e-9 && targetUp.y>0)
+    let originalAim=view.project(CGPoint(x:f.rect.midX,y:f.rect.midY))!
+    precondition(hypot(originalAim.x-0.5,originalAim.y-0.5)<1e-9)
+    let smaller=LocalView(.full,scout:ref)!
+    precondition(smaller.framing.rect.width<1 && smaller.framing.title=="调平取景")
+    precondition(!smaller.contains(CGRect(x:0,y:0,width:0.04,height:0.04)))
+    var missingGravity=ref;missingGravity.gravity=nil
+    precondition(LocalView(f,scout:missingGravity)==nil)
+    var down=ref;down.gravity=SIMD3(0,0,-1)
+    precondition(LocalView(.full,scout:down)==nil)
+
+    let w=SceneGrid.w,h=SceneGrid.h
+    let bytes=LumaGrid.flipRows(original.pixels)
+    let provider=CGDataProvider(data:Data(bytes) as CFData)!
+    let cg=CGImage(width:w,height:h,bitsPerComponent:8,bitsPerPixel:8,bytesPerRow:w,
+        space:CGColorSpaceCreateDeviceGray(),bitmapInfo:[],provider:provider,decode:nil,shouldInterpolate:true,intent:.defaultIntent)!
+    let ci=CIContext(),input=CIImage(cgImage:cg)
+    let projected=view.render(input,using:ci)!,old=ci.createCGImage(input,from:f.photoRect(input.extent))!
+    var camera=original;camera.span=ref.span*f.rect.width;camera.pose=view.pose
+    let target=LumaGrid.flipRows(camera.pixels)
+    func mae(_ image:CGImage)->Double {
+        let result=SceneGrid(snapshot:image).pixels
+        return zip(result,target).reduce(0.0){$0+abs(Double($1.0)-Double($1.1))}/Double(target.count)
+    }
+    let warped=mae(projected),flat=mae(old)
+    precondition(warped<flat)
+    let b=CGRect(x:0.43,y:0.40,width:0.12,height:0.16)
+    let scene=LocalScene(primary:.init(kind:.object,box:b,label:"主体"),background:[])
+    let plan=scene.plan(view.framing,score:0.5,view:view)!,box=view.project(b)!
+    let a=plan.visual.anchors[0]
+    precondition(abs(a.target.cx-box.midX)<1e-9 && abs(a.target.cy-box.midY)<1e-9 && abs(a.target.height!-box.height)<1e-9)
+    let shot=ShotPlan(scout:ref,frame:f,subject:b,face:false,liveSpan:camera.span,view:view)
+    func settled(_ pose:simd_quatd?,_ live:CGRect)->Guidance {
+        var guide=MultiGuide(plan),g:Guidance!
+        for tick in 0...8 {g=guide.update(shot:shot,boxes:["main":live],light:camera.pixels,pose:pose,angles:nil,
+                                         turning:false,time:Double(tick)/8,cameraReady:true)}
+        return g
+    }
+    let wrong=settled(ref.pose,box)
+    precondition(wrong.matches[0].aligned && wrong.state == .aligning && wrong.suggestion?.direction=="right")
+    let rolled=settled(view.pose*simd_quatd(angle:0.12,axis:SIMD3(0,0,1)),box)
+    precondition(rolled.matches[0].aligned && rolled.suggestion?.action=="roll" && !rolled.ready)
+    precondition(settled(nil,box).state == .evaluating)
+    let ready=settled(view.pose,box)
+    precondition(ready.ready && ready.localViewError?.suggestion==nil && ready.matches[0].targetBox.rect==box)
+    precondition(!settled(view.pose,box.offsetBy(dx:0.041,dy:0)).ready)
+    precondition(settled(view.pose,box.offsetBy(dx:0.039,dy:0)).ready)
+    print("Local level view OK: ray-traced frame MAE",warped,"vs old crop",flat,"; four corners, projected anchors, wrong aim/roll veto and 4% subject tolerance")
+}
+
+// Independently render a fixed landmark through the selected pinhole lens. A
+// 73%-wide crop must actually magnify the pixels, not only change the UI label.
+do {
+    var camera=ReplayCamera()
+    let source=camera.scout, f=Framing(title:"取景",rect:CGRect(x:0.135,y:0.135,width:0.73,height:0.73))
+    func landmarkWidth(_ pixels:[UInt8]) -> Int {
+        let start=SceneGrid.h/2*SceneGrid.w
+        return pixels[start..<(start+SceneGrid.w)].filter{$0==33}.count
+    }
+    let before=landmarkWidth(camera.pixels)
+    let plan=camera.select(f,from:source)!
+    let after=landmarkWidth(camera.pixels)
+    precondition(camera.usingUltra && abs(plan.longAxis/source.span-0.73)<1e-10)
+    precondition(before>0 && after>before && abs(Double(after)-Double(before)/0.73)<=1)
+    print("Rendered 73% crop: landmark",before,"→",after,"pixels at ultra",camera.lensZoom)
+}
 
 // Optional FFmpeg fixture, portrait, 8 fps, grayscale, bottom-up.
 if CommandLine.arguments.count == 2 {
@@ -127,7 +209,7 @@ do {
     scene.simulatePair = true
     let original = scene.scout
     let plan = ReplayCamera.pairedPlan()!
-    let shot = scene.select(plan.framing,from:original)
+    let shot = scene.select(plan.framing,from:original)!
     let tracker = AnchorTracker(plan:plan,shot:shot)
     var engine = MultiGuide(plan)
     var clock = 0.0

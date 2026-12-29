@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+EE0000000000000000000001 = {isa = PBXBuildFile; fileRef = EE0000000000000000000002; };
+DD0000000000000000000001 = {isa = PBXBuildFile; fileRef = DD0000000000000000000002; };
+DD0000000000000000000003 = {isa = PBXBuildFile; fileRef = DD0000000000000000000004; };
 CC0000000000000000000001 = {isa = PBXBuildFile; fileRef = CC0000000000000000000002; };
 BB0000000000000000000001 = {isa = PBXBuildFile; fileRef = BB0000000000000000000002; };
 BB0000000000000000000003 = {isa = PBXBuildFile; fileRef = BB0000000000000000000004; };
@@ -18,6 +21,9 @@ AA0000000000000000000005 = {isa = PBXBuildFile; fileRef = AA00000000000000000000
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+EE0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/LocalView.swift; sourceTree = "<group>"; };
+DD0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/FieldTrial.swift; sourceTree = "<group>"; };
+DD0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/FieldTest.swift; sourceTree = "<group>"; };
 CC0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Composition.swift; sourceTree = "<group>"; };
 BB0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aim/Photography.swift; sourceTree = "<group>"; };
 BB0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.json; path = Docs/Photography/v3/response.schema.json; sourceTree = "<group>"; };
@@ -33,6 +39,9 @@ AA0000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.c
 		000000000000000000000003 = {
 			isa = PBXGroup;
 			children = (
+EE0000000000000000000002,
+DD0000000000000000000002,
+DD0000000000000000000004,
 CC0000000000000000000002,
 BB0000000000000000000002,
 BB0000000000000000000004,
@@ -105,11 +114,14 @@ AA0000000000000000000001,
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+DD0000000000000000000001,
+DD0000000000000000000003,
 CC0000000000000000000001,
 AA0000000000000000000004,
 				00000000000000000000000F /* Aim/Camera.swift in Sources */,
 				000000000000000000000010 /* Aim/Guide.swift in Sources */,
 BB0000000000000000000001,
+EE0000000000000000000001,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -148,7 +160,7 @@ AA0000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 214748
 				INFOPLIST_KEY_CFBundleDisplayName = "对准";
 				INFOPLIST_KEY_NSMotionUsageDescription = "用于在取景时显示水平和仰俯角度";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "仅当你选择局域网内的自有服务时连接该服务";
-				INFOPLIST_KEY_NSCameraUsageDescription = "用于实时分析构图，并在你点击快门时拍照";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于分析取景和拍照；启动实拍测试后自动拍摄基准照和就绪成片";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存自动处理后的照片到相册";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

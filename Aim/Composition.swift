@@ -6,7 +6,7 @@ enum RecommendationMode {
     case local, currentSubject, discover
     var usesAI:Bool { self != .local }
     func seed(_ current:SubjectSeed?) -> SubjectSeed? { self == .discover ? nil : current }
-    func intent(scout:Scout, main:Scout.LensRange, wide:Scout.LensRange,
+    func intent(scout:Scout, main:Scout.LensRange?, wide:Scout.LensRange?,
                 subject:LocalScene.Feature?, faces:[CGRect], bodies:[CGRect], pets:[PetDetection], marks:[CGRect]) -> CompositionFrame? {
         guard usesAI, self != .currentSubject || subject != nil else {return nil}
         return CompositionFrame(scout:scout,main:main,wide:wide,locked:self == .currentSubject ? subject:nil,
@@ -22,22 +22,50 @@ struct CompositionFrame {
     struct Card {
         let plan:PhotoPlan, image:CGImage, aesthetic:Float?, portrait:PortraitReading?
         var name:String {"拍"+plan.visual.anchors.map(\.label).joined(separator:"和")}
+
+        func duplicates(_ other:Self) -> Bool {
+            guard plan.preview.type==other.plan.preview.type,plan.framing.similar(to:other.plan.framing) else {return false}
+            let a=plan.visual.anchors,b=other.plan.visual.anchors
+            return a.count==b.count && a.allSatisfy{u in b.contains{v in
+                u.kind==v.kind && CompositionFrame.overlap(u.sourceBox.rect,v.sourceBox.rect)>0.55
+            }}
+        }
     }
-    let scout:Scout, main:Scout.LensRange, wide:Scout.LensRange
+    let scout:Scout, main:Scout.LensRange?, wide:Scout.LensRange?
     let locked:Feature?, faces,bodies:[CGRect], pets:[PetDetection], marks:[CGRect]
     var hints:[Feature] {
         bodies.map{Feature(kind:.person,box:$0,label:"人物")} +
         faces.filter{f in !bodies.contains(where:{$0.contains(CGPoint(x:f.midX,y:f.midY))})}.map{Feature(kind:.face,box:$0,label:"人脸")} +
         pets.map{Feature(kind:.animal,box:$0.box,label:$0.species == "cat" ? "猫":"狗",species:$0.species)}
     }
-    func side(_ f:Framing)->CGFloat {scout.achievableSide(f,main:main,wide:wide)}
+    func cropLens(_ f:Framing)->Scout.CropLens? {scout.cropLenses(f,main:main,wide:wide).first}
+    private func feasible(_ width:CGFloat) -> Bool {
+        (0.4...1).contains(width) && cropLens(.init(title:"",rect:CGRect(x:0,y:0,width:width,height:width))) != nil
+    }
+    private var cropExamples:[CGFloat] {[1,0.86,0.73,0.64,0.5,scout.mainSide]}
+    func preferredWidth(for focus:PhotoProtocol.Focus) -> CGFloat? {
+        guard focus != .best else {return nil}
+        func fit(_ target:CGFloat) -> CGFloat? {
+            ([target]+cropExamples).filter{$0>=target && feasible($0)}.min()
+        }
+        let tight:CGFloat
+        if let locked {
+            let b=locked.box, long=max(b.width,b.height)
+            let margin=(locked.kind == .animal ? 0.12:0.07)*long
+            let withRoom=b.insetBy(dx:-margin,dy:-margin).intersection(Framing.full.rect)
+            let span=max(withRoom.width,withRoom.height,long/0.92)
+            tight=min(1,max(0.50,ceil(span*20)/20))
+        } else {tight=0.50}
+        let near=fit(tight)
+        if focus == .tight {return near}
+        return fit(min(1,max(0.75,ceil((near ?? tight)*25-1e-8)/20)))
+    }
     func context(angles:CameraAngles?,portrait:PortraitReading?) -> String {
         func box(_ b:CGRect)->String {"(\(b.minX),\(b.minY),\(b.width),\(b.height))"}
         let vfov = 2*atan(scout.span)*180/CGFloat.pi, hfov = 2*atan(scout.span*scout.aspect)*180/CGFloat.pi
         var s = "Frame aspect width/height \(scout.aspect). FOV horizontal/vertical \(hfov)/\(vfov) degrees. Source zoom \(scout.ultra ? 0.5:1.0). "
-        let examples = [CGFloat(1),0.86,0.73,0.64,0.5,scout.mainSide].filter{(0.4...1).contains($0)}
-        let feasible = Set(examples.map{side(Framing(title:"",rect:CGRect(x:0,y:0,width:$0,height:$0)))}).sorted(by:>)
-        s += "Reproducible crop sizes include "+feasible.map{String(format:"%.4f",Double($0))}.joined(separator:", ")+". "
+        let sizes=Set(cropExamples.filter(feasible)).sorted(by:>)
+        s += "Reproducible crop sizes include "+sizes.map{String(format:"%.4f",Double($0))}.joined(separator:", ")+". "
         if let angles {s += "Current pitch \(angles.pitch), roll \(angles.roll.map{String($0)} ?? "unknown") degrees. "}
         if let locked {
             s += "selection=locked. id=selected, kind=\(locked.kind.rawValue), sourceBox x,y,width,height=\(box(locked.box)). Use only this subject. "
@@ -81,6 +109,7 @@ struct CompositionFrame {
     // Build executable plans from verified subjects, never from a model's
     // untrusted required flags. Local landmarks/eyes are verified by the guide.
     func cards(_ payload:Data,image:CGImage,portrait knownPortrait:PortraitReading? = nil,
+               limit:Int = 3,
                rejected:((String,String)->Void)? = nil)->[Card] {
         guard let root=try? JSONSerialization.jsonObject(with:payload) as? [String:Any],
               let rows=root["subjects"] as? [[String:Any]],rows.count<=6,
@@ -99,7 +128,7 @@ struct CompositionFrame {
             func no(_ why:String)->Card? {rejected?(p.id,why);return nil}
             guard let ids=p.subjectIds,(1...2).contains(ids.count),Set(ids).count==ids.count,
                   locked==nil || ids==["selected"],p.valid(face:nil,body:nil) else {return no("身份或方案协议无效")}
-            if p.preview.type=="crop",!f.matchesFieldOfView(side(f)) {return no("镜头不可达")}
+            if p.preview.type=="crop",cropLens(f)==nil {return no("镜头不可达")}
             var anchors=[PhotoPlan.Anchor](),projected=[String:CGRect](),owners=[Feature]()
             for id in ids {
                 guard let s=subjects[id] else {return no("未知主体")}
@@ -152,7 +181,7 @@ struct CompositionFrame {
             let score = beauty.results?.first?.overallScore
             return Card(plan:plan,image:crop,aesthetic:score.flatMap { $0.isFinite ? $0:nil },portrait:portrait)
         }
-        for item in raw.prefix(3) {
+        for item in raw.prefix(limit) {
             guard let d=try? JSONSerialization.data(withJSONObject:item),let p=try? JSONDecoder().decode(PhotoPlan.self,from:d),seen.insert(p.id).inserted else {continue}
             if let c=autoreleasepool(invoking:{build(p)}) {result.append(c)}
         }
@@ -165,14 +194,29 @@ struct CompositionFrame {
             return x==y ? a.offset<b.offset:x>y
         }.map(\.element)
         var cards=[Card]()
-        func same(_ a:Card,_ b:Card)->Bool {
-            let x=a.plan.visual.anchors,y=b.plan.visual.anchors
-            return x.count==y.count && x.allSatisfy{u in y.contains{v in u.kind==v.kind && Self.overlap(u.sourceBox.rect,v.sourceBox.rect)>0.55}}
-        }
         for c in ordered {
-            if cards.contains(where:{same(c,$0) && c.plan.preview.type==$0.plan.preview.type && c.plan.framing.similar(to:$0.plan.framing)}) {rejected?(c.plan.id,"重复取景");continue}
+            if cards.contains(where:{c.duplicates($0)}) {rejected?(c.plan.id,"重复取景");continue}
             cards.append(c)
         }
         return cards
+    }
+}
+
+// One slot per in-flight request. Keep published indices stable as replies arrive.
+struct CompositionBatch {
+    typealias Focus = PhotoProtocol.Focus
+    private(set) var pending=Set(Focus.allCases)
+    private(set) var cards=[CompositionFrame.Card]()
+    private var failures=[Focus:String]()
+    var failure:String {
+        if failures.count == Focus.allCases.count,let first=failures[.best] {return first}
+        return "没有可拍的 AI 方案 · 可选本地或重新取景"
+    }
+    mutating func receive(_ focus:Focus,card:CompositionFrame.Card?,issue:String?) -> Bool? {
+        guard pending.remove(focus) != nil else {return nil}
+        if let issue {failures[focus]=issue}
+        guard let card,!cards.contains(where:{card.duplicates($0)}) else {return false}
+        cards.append(card)
+        return true
     }
 }

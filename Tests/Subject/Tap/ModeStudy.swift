@@ -77,7 +77,7 @@ func modeSelections(_ c:TapCase,scene:LocalScene,shown:[LocalScene.Choice],eligi
         let f = Framing(title:name,rect:ref.frame), b = scene.primary.box
         let w = f.rect.width, margin = max(0.04*w,(scene.primary.kind == .animal ? 0.12:0.07)*max(b.width,b.height))
         var choice:LocalScene.Choice?
-        if f.matchesFieldOfView(scout.achievableSide(f,main:lens,wide:lens)),
+        if !scout.cropLenses(f,main:lens,wide:nil).isEmpty,
            f.rect == Framing.full.rect || f.rect.contains(b.insetBy(dx:-margin,dy:-margin).intersection(Framing.full.rect)),
            let cg = photo.cropping(to:f.rect.applying(CGAffineTransform(scaleX:CGFloat(photo.width),y:CGFloat(photo.height))).integral) {
             let req = VNCalculateImageAestheticsScoresRequest()

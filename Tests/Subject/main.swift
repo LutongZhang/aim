@@ -77,4 +77,98 @@ let tall = live.union(live.offsetBy(dx:0,dy:live.height*1.2))
 let moving = tracker.update(light:[],pose:nil,faces:[],bodies:[],
     pets:[PetDetection(species:"cat",box:tall,detectorBox:live)])
 check("匹配躯干后仍展示完整框",moving["main"] == tall)
+
+// Same measured object disappears, two indistinguishable copies return, then
+// just one. Use real Vision masks and pixels; inject no detections into the tracker.
+do {
+    let ci=CIContext(), url=URL(fileURLWithPath:"TestAssets/TapModes/balloon.jpg")
+    let source=CGImageSourceCreateWithURL(url as CFURL,nil)!
+    let cg=CGImageSourceCreateThumbnailAtIndex(source,0,[kCGImageSourceCreateThumbnailFromImageAlways:true,
+        kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:960] as CFDictionary)!
+    let input=CIImage(cgImage:cg),e=input.extent
+    let sky=CIImage(color:CIColor(red:0.54,green:0.76,blue:0.92)).cropped(to:e)
+    let reference=Scout(ultra:false,span:1,mainSpan:1,aspect:e.width/e.height,pose:nil,
+                        luma:LumaGrid.flipRows(SceneGrid(snapshot:cg).pixels),snapshot:cg)
+    guard let subject=SubjectSeed.detect(input,frame:reference,faces:[],bodies:[],pets:[],
+                                         tap:CGPoint(x:0.487,y:0.52),prior:nil),subject.kind == .object else {
+        fatalError("未检出题图热气球")
+    }
+    let plan=LocalScene(primary:subject,background:[]).plan(.full,score:0.6)!
+    let shot=ShotPlan(scout:reference,frame:.full,subject:subject.box,face:false,liveSpan:1)
+    let tracker=AnchorTracker(plan:plan,shot:shot)
+    func frame(_ image:CIImage)->(CIImage,[UInt8]) {
+        let cg=ci.createCGImage(image,from:e)!
+        return (CIImage(cgImage:cg),LumaGrid.flipRows(SceneGrid(snapshot:cg).pixels))
+    }
+    func measure(_ pair:(CIImage,[UInt8]))->CGRect? {
+        tracker.update(light:pair.1,pose:nil,faces:[],bodies:[],image:pair.0)["main"]
+    }
+    func shift(_ x:CGFloat)->CIImage {
+        input.transformed(by:.init(translationX:e.width*x,y:0)).composited(over:sky).cropped(to:e)
+    }
+    let dx:CGFloat=0.125,left=shift(-dx),right=shift(dx)
+    let half=CGRect(x:0,y:0,width:e.width/2,height:e.height)
+    let twins=frame(left.cropped(to:half).composited(over:right))
+    let mask=VNGenerateForegroundInstanceMaskRequest()
+    try VNImageRequestHandler(ciImage:twins.0).perform([mask])
+    check("干扰夹具确实有两个前景实例",(mask.results?.first?.allInstances.count ?? 0)>=2)
+    let gap=frame(sky),one=frame(right)
+    check("失跟前白框有实测位置",measure(frame(input)) != nil)
+    let hidden=(0..<3).map{_ in measure(gap)}
+    check("遮挡连续三帧不沿用旧框",hidden.allSatisfy{$0 == nil})
+    let uncertain=(0..<6).map{_ in measure(twins)}
+    check("两个同样可信的原物体不猜身份",uncertain.allSatisfy{$0 == nil})
+    let restored=(0..<8).map{_ in measure(one)}
+    // Independent manual annotation, translated with the image, never fed to Vision.
+    let truth=rect(0.411+dx,0.474,0.165,0.288)
+    func iou(_ b:CGRect)->CGFloat {
+        let i=b.intersection(truth),a=i.isNull ? 0:i.width*i.height
+        return a/(b.width*b.height+truth.width*truth.height-a)
+    }
+    check("仅剩原物体时重建白框，后续帧仍跟随",restored.suffix(3).allSatisfy{($0.map(iou) ?? 0) > 0.75})
+    var guide=MultiGuide(plan),verdict:Guidance?
+    let measured=restored.compactMap{$0}.last.map{["main":$0]} ?? [:]
+    for t in 0...8 {
+        verdict=guide.update(shot:shot,boxes:measured,light:one.1,pose:nil,angles:.init(x:0,y:-1,z:0),
+                             turning:false,time:Double(t)/8,cameraReady:true)
+    }
+    check("找回的物体尚偏离黄框，不能就绪",verdict?.matches.first?.currentBox != nil &&
+          verdict?.matches.first?.aligned == false && verdict?.ready == false)
+}
+
+// Isolate two different cars from ONE photograph. Both occupy nearly the
+// same place/size in their own view: geometry alone would accept the impostor.
+do {
+    let src=CGImageSourceCreateWithURL(URL(fileURLWithPath:"TestAssets/Discovery/parking.jpg") as CFURL,nil)!
+    let original=CGImageSourceCreateImageAtIndex(src,0,nil)!
+    func car(_ x:CGFloat,_ y:CGFloat,_ w:CGFloat)throws->(CIImage,Scout,LocalScene.Feature) {
+        let pw=CGFloat(original.width),ph=CGFloat(original.height),cw=pw*w*2.8,ch=cw/1.55
+        let r=CGRect(x:pw*x-cw/2,y:min(ph-ch,max(0,ph*y-ch/2)),width:cw,height:ch).integral
+        guard let cg=original.cropping(to:r) else {throw CocoaError(.fileReadCorruptFile)}
+        let image=CIImage(cgImage:cg),frame=Scout(ultra:false,span:1,mainSpan:1,aspect:r.width/r.height,pose:nil,
+            luma:LumaGrid.flipRows(SceneGrid(snapshot:cg).pixels),snapshot:cg)
+        let p=CGPoint(x:(pw*x-r.minX)/r.width,y:(ph*y-r.minY)/r.height)
+        guard let obj=SubjectSeed.detect(image,frame:frame,faces:[],bodies:[],pets:[],tap:p,prior:nil) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return (image,frame,obj)
+    }
+    let red=try car(0.241,0.831,0.045),gray=try car(0.504,0.805,0.069)
+    let plan=LocalScene(primary:red.2,background:[]).plan(.full,score:0.5)!
+    let tracker=AnchorTracker(plan:plan,shot:.init(scout:red.1,frame:.full,subject:red.2.box,face:false,liveSpan:1))
+    func read(_ im:CIImage,_ light:[UInt8])->CGRect? {
+        tracker.update(light:light,pose:nil,faces:[],bodies:[],image:im)["main"]
+    }
+    let a=red.2.box,b=gray.2.box
+    let overlap=a.intersection(b),common=overlap.width*overlap.height
+    check("两辆不同车分别可识别且框大致重合",red.2.kind == .object && gray.2.kind == .object &&
+          common/(a.width*a.height+b.width*b.height-common)>0.50)
+    let hidden=CIImage(color:.gray).cropped(to:red.0.extent),flat=Array(repeating:UInt8(128),count:red.1.luma.count)
+    _=read(red.0,red.1.luma)
+    let missing=(0..<3).map{_ in read(hidden,flat)}
+    let swapped=(0..<7).map{_ in read(gray.0,gray.1.luma)}
+    check("原位置换成另一辆车不会恢复白框",(missing+swapped).allSatisfy{$0 == nil})
+    let back=(0..<8).map{_ in read(red.0,red.1.luma)}
+    check("红车重新出现后恢复原主体",back.suffix(3).allSatisfy{$0?.intersects(a) == true})
+}
 exit(failures == 0 ? 0:1)

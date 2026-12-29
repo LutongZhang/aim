@@ -11,7 +11,7 @@ if [[ "${1:-}" == "--style-study" || "${1:-}" == "--subject" || "${1:-}" == "--t
   trap 'rm -rf "$tmp"' EXIT
   sources=(Tests/Subject/main.swift)
   if [[ "$1" != "--subject" ]]; then sources=(Tests/Subject/Tap/*.swift); fi
-  swiftc -module-cache-path "$tmp/cache" Aim/Guide.swift Aim/Photography.swift Aim/Composition.swift "${sources[@]}" -o "$tmp/subject"
+  swiftc -module-cache-path "$tmp/cache" Aim/Guide.swift Aim/LocalView.swift Aim/Photography.swift Aim/Composition.swift "${sources[@]}" -o "$tmp/subject"
   "$tmp/subject" "$@"
   exit 0
 fi
@@ -19,14 +19,19 @@ if [[ "${1:-}" == "--discovery" ]]; then exec ./Tests/discovery.sh; fi
 if [[ "${1:-}" == "--special" ]]; then exec ./Tests/special.sh; fi
 run=$(mktemp -d "${TMPDIR:-/tmp}/AimTests.XXXXXXXX")
 echo "Test logs: $run"
+if [[ "${1:-}" == "--field-test" || "${1:-}" == "--offline" || "${1:-}" == "" ]]; then
+  swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/LocalView.swift Aim/Photography.swift Aim/FieldTrial.swift Tests/FieldTrial/main.swift -o "$run/field-test"
+  "$run/field-test"
+  if [[ "${1:-}" == "--field-test" ]]; then exit 0; fi
+fi
 if [[ "${1:-}" == "--closed-loop" || "${1:-}" == "" ]]; then
-  swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/Photography.swift Tests/ClosedLoop/main.swift -o "$run/closed-loop"
+  swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/LocalView.swift Aim/Photography.swift Tests/ClosedLoop/main.swift -o "$run/closed-loop"
   "$run/closed-loop" "$run"
   if [[ "${1:-}" == "--closed-loop" ]]; then exit 0; fi
 fi
-swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/Photography.swift Aim/Composition.swift Tests/main.swift -o "$run/logic"
+swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/LocalView.swift Aim/Photography.swift Aim/Composition.swift Tests/main.swift -o "$run/logic"
 "$run/logic"
-swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/Photography.swift Aim/Replay.swift Tests/Replay/main.swift -o "$run/replay"
+swiftc -module-cache-path "$run/cache" Aim/Guide.swift Aim/LocalView.swift Aim/Photography.swift Aim/Replay.swift Tests/Replay/main.swift -o "$run/replay"
 if [[ -n "${AIM_MEDIA:-}" ]]; then
   ffmpeg -v error -i "$AIM_MEDIA" -t 60 -vf 'scale=72:96:force_original_aspect_ratio=increase,crop=72:96,vflip,format=gray' -r 8 -f rawvideo "$run/media.raw"
   "$run/replay" "$run/media.raw"

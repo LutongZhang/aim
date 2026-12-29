@@ -42,9 +42,6 @@ struct Framing {
     let title: String
     let rect: CGRect
     static let full = Framing(title:"原景",rect:CGRect(x:0,y:0,width:1,height:1))
-    func matchesFieldOfView(_ side:CGFloat) -> Bool {
-        abs(side/rect.width-1) <= 0.04
-    }
 
     static func candidates(subject: CGRect?, face: Bool, grid: SceneGrid,
                            person: CGRect? = nil, secondary:[CGRect] = [], mainSide:CGFloat? = nil,portrait:PortraitReading? = nil) -> [Framing] {
@@ -156,6 +153,7 @@ struct GuideSegment {
             return [Self(CGPoint(x:0.44,y:0.5),CGPoint(x:0.56,y:0.5)),
                     Self(CGPoint(x:0.5,y:0.455),CGPoint(x:0.5,y:0.545))]
         case "leadingLines":
+            if plan.localView != nil {return plan.localLeadingLine.map{[$0]} ?? []}
             guard let box = plan.visual.anchors.first?.sourceBox.rect,
                   let line = grid?.leadingSegment(in:plan.framing.rect,target:CGPoint(x:box.midX,y:box.midY))
             else {return []}
@@ -313,6 +311,8 @@ struct Scout {
     let aspect: CGFloat
     let pose: simd_quatd?
     var luma:[UInt8] = []
+    var gravity:SIMD3<Double>? = nil // same device-motion sample as pose
+    var snapshot:CGImage? = nil // small, upright ranking frame; shared by its local and AI plans
 
     static func span(degrees:Float,ultra:Bool) -> CGFloat {
         guard degrees.isFinite, degrees > 1, degrees < 179 else {return ultra ? 1.5 : 0.75}
@@ -323,20 +323,49 @@ struct Scout {
         ultra && frame.rect.width > mainSide + 0.00001
     }
     struct LensRange {
-        let limit,threshold:CGFloat
-        let native:[CGFloat]
+        let span:CGFloat // Optical span at this physical lens's 1×, not the scout's current span.
+        var minimum:CGFloat = 1
+        let maximum:CGFloat
+        func zoom(for targetSpan:CGFloat) -> CGFloat? {
+            guard targetSpan.isFinite,targetSpan > 0,span.isFinite,span > 0,
+                  minimum.isFinite,maximum.isFinite,minimum >= 1,maximum >= minimum else {return nil}
+            let requested = span/targetSpan
+            guard requested.isFinite else {return nil}
+            let factor = max(minimum,min(requested,maximum))
+            // Allow rounding at an exact lens boundary, never substitute a wider or tighter crop.
+            return abs(factor-requested) <= 4*factor.ulp ? factor:nil
+        }
     }
-    func achievableSide(_ frame:Framing,main:LensRange,wide:LensRange) -> CGFloat {
-        let useWide = needsUltra(frame), lens = useWide ? wide:main
-        let spanRatio:CGFloat = useWide ? 1:mainSide
-        let zoom = Self.zoom(requested:spanRatio/frame.rect.width,ultra:useWide,
-                             limit:lens.limit,threshold:lens.threshold,native:lens.native)
-        return spanRatio/zoom
+    struct CropLens {
+        let ultra:Bool, zoom:CGFloat, liveSpan:CGFloat
+    }
+    struct CropReadback {
+        let requestedZoom:CGFloat, actualZoom:CGFloat, actualWidth:CGFloat
+    }
+    func readCrop(_ frame:Framing,on lens:LensRange,actualZoom:CGFloat,pixels:Int32) -> CropReadback? {
+        guard let requested=lens.zoom(for:span*frame.rect.width),actualZoom.isFinite,actualZoom > 0,pixels > 0 else {return nil}
+        let width=lens.span/actualZoom/span
+        // Tolerate zoom quantization only if it changes the field by at most one output pixel.
+        guard abs(width/frame.rect.width-1)*CGFloat(pixels) <= 1 else {return nil}
+        return .init(requestedZoom:requested,actualZoom:actualZoom,actualWidth:width)
+    }
+    // Prefer the main sensor when both can exactly reproduce a crop at this viewpoint.
+    // A format's upscale threshold describes quality; it is not a zoom capability limit.
+    func cropLenses(_ frame:Framing,main:LensRange?,wide:LensRange?) -> [CropLens] {
+        let targetSpan = span*frame.rect.width
+        var choices = [CropLens]()
+        func add(_ lens:LensRange?,ultra:Bool) {
+            if let lens,let zoom=lens.zoom(for:targetSpan) {
+                choices.append(.init(ultra:ultra,zoom:zoom,liveSpan:lens.span/zoom))
+            }
+        }
+        add(main,ultra:false)
+        if ultra {add(wide,ultra:true)}
+        return choices
     }
 
-    // The video threshold is a conservative limit, not a still-photo resolution promise.
-    // A format may additionally offer a discrete high fidelity setting (e.g. 2x).
-    static func zoom(requested:CGFloat,ultra:Bool,limit:CGFloat,threshold:CGFloat,native:[CGFloat]) -> CGFloat {
+    // An illustrative camera-position card has no exact crop to deliver.
+    static func referenceZoom(requested:CGFloat,ultra:Bool,limit:CGFloat,threshold:CGFloat,native:[CGFloat]) -> CGFloat {
         let allowed = min(limit,max(1,requested))
         let continuous = min(allowed,max(1,threshold),ultra ? 1.35 : 1.6)
         let extra = native.filter { $0 <= allowed && $0 <= 2 }.max() ?? 1
@@ -356,18 +385,20 @@ struct ShotPlan {
     let expectedWidth:CGFloat
     let expectedHeight:CGFloat
 
-    init(scout:Scout,frame:Framing,subject:CGRect?,face:Bool,liveSpan:CGFloat) {
+    init(scout:Scout,frame:Framing,subject:CGRect?,face:Bool,liveSpan:CGFloat,view:LocalView? = nil) {
         let r = frame.rect
         let side = liveSpan/scout.span
         reference = scout
-        expectedWidth = (subject?.width ?? 0)/side
-        expectedHeight = (subject?.height ?? 0)/side
+        let projected=subject.flatMap{view?.project($0)}
+        expectedWidth = projected?.width ?? (subject?.width ?? 0)/side
+        expectedHeight = projected?.height ?? (subject?.height ?? 0)/side
         self.face = face
         wider = side > r.width * 1.055
         longAxis = Double(liveSpan)
         aspect = Double(scout.aspect)
         var center = CGPoint(x:r.midX,y:r.midY)
-        if let box = subject, r.contains(CGPoint(x:box.midX,y:box.midY)) {
+        if let projected {goal=CGPoint(x:projected.midX,y:projected.midY)}
+        else if let box = subject, r.contains(CGPoint(x:box.midX,y:box.midY)) {
             let anchor = CGPoint(x:(box.midX-r.minX)/r.width,y:(box.midY-r.minY)/r.height)
             goal = anchor
             // When the lens leaves extra room, keep the subject at the proposed
@@ -377,17 +408,26 @@ struct ShotPlan {
         aim = center
         let local = SIMD3<Double>(Double((2*center.x-1)*scout.span*scout.aspect),
                                   Double((1-2*center.y)*scout.span),-1)
-        ray = scout.pose?.act(local)
+        ray = view?.pose.act(SIMD3(0,0,-1)) ?? scout.pose?.act(local)
     }
 
-    enum Evidence {case similar,different,uncertain}
+    enum Evidence: String, Codable {case similar,different,uncertain}
+    struct SceneMatch {
+        let score: Double?
+        var evidence: Evidence {
+            guard let score else {return .uncertain}
+            return score >= 0.48 ? .similar : (score < 0.23 ? .different : .uncertain)
+        }
+    }
 
     // Reproject a sparse grid through both lens fields of view. Compare
     // normalized luminance over the shared region only. Input rows start at
     // the bottom of the CI bitmap. Flat patches provide insufficient evidence.
     func verifyScene(_ live:[UInt8],pose:simd_quatd?,excluding mask:CGRect?,registration:CGPoint = .zero) -> Evidence {
-        guard let score = sceneCorrelation(live,pose:pose,excluding:mask,registration:registration) else {return .uncertain}
-        return score >= 0.48 ? .similar : (score < 0.23 ? .different : .uncertain)
+        sceneMatch(live,pose:pose,excluding:mask,registration:registration).evidence
+    }
+    func sceneMatch(_ live:[UInt8],pose:simd_quatd?,excluding mask:CGRect?,registration:CGPoint = .zero) -> SceneMatch {
+        .init(score:sceneCorrelation(live,pose:pose,excluding:mask,registration:registration))
     }
 
     func sceneCorrelation(_ live:[UInt8],pose:simd_quatd?,excluding mask:CGRect?,registration:CGPoint) -> Double? {
@@ -720,20 +760,63 @@ struct AimFailure:Decodable {
 
 enum PhoneAI {
     static let model = "gpt-6.3-astra"
+    enum Effort:String,CaseIterable {
+        case automatic, off="none", minimal, low, medium, high, xhigh, maximum="max"
+        var title:String {
+            switch self {
+            case .automatic:return "模型默认"
+            case .off:return "关闭"
+            case .minimal:return "极低"
+            case .low:return "低"
+            case .medium:return "中"
+            case .high:return "高"
+            case .xhigh:return "超高"
+            case .maximum:return "最高"
+            }
+        }
+        static func choices(for model:String)->[Self] {
+            guard PhoneAI.validModel(model) else {return [.automatic]}
+            let name=model.replacingOccurrences(of:#"-[0-9]{4}-[0-9]{2}-[0-9]{2}$"#,with:"",options:.regularExpression)
+            if name == PhoneAI.model {return [.automatic,.low,.medium,.high,.xhigh,.maximum]}
+            if ["gpt-4.1","gpt-4o"].contains(where:{name==$0 || name.hasPrefix($0+"-")}) {return [.automatic]}
+            // GET /models/{id} does not report supported effort levels for a custom ID.
+            return allCases
+        }
+    }
+    struct Selection:Equatable {
+        let model:String, effort:Effort
+        init(model:String=PhoneAI.model,effort:Effort = .automatic) {
+            self.model=model; self.effort=Effort.choices(for:model).contains(effort) ? effort:.automatic
+        }
+        static func saved(for id:String?=nil,in defaults:UserDefaults = .standard)->Self {
+            let model=id ?? defaults.string(forKey:"openAIModel") ?? PhoneAI.model
+            let effort=defaults.string(forKey:"openAIReasoningEffort."+model).flatMap(Effort.init(rawValue:))
+            return Self(model:model,effort:effort ?? .automatic)
+        }
+        func save(in defaults:UserDefaults = .standard) {
+            defaults.set(model,forKey:"openAIModel")
+            let key="openAIReasoningEffort."+model
+            if effort == .automatic {defaults.removeObject(forKey:key)} else {defaults.set(effort.rawValue,forKey:key)}
+        }
+    }
     static func validModel(_ id:String) -> Bool {
         !id.isEmpty && id != "." && id != ".." && id.utf8.allSatisfy { (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || [45,46,58,95].contains($0) }
     }
-    static func request(key:String,mode:String,images:[String],mainSide:CGFloat? = nil,context:String = "",model:String = PhoneAI.model) throws -> URLRequest {
+    static func request(key:String,mode:String,images:[String],mainSide:CGFloat? = nil,context:String = "",selection:Selection = .init(),
+                        focus:PhotoProtocol.Focus? = nil,preferredWidth:CGFloat? = nil) throws -> URLRequest {
+        let model=selection.model
         guard validModel(model) else {throw URLError(.badURL)}
         let probe = mode == "probe"
         let endpoint = probe ? "models/"+model : "responses"
-        var req = URLRequest(url:URL(string:"https://api.openai.com/v1/"+endpoint)!,timeoutInterval:probe ? 15 : 60)
+        let extended=[Effort.high,.xhigh,.maximum].contains(selection.effort)
+        var req = URLRequest(url:URL(string:"https://api.openai.com/v1/"+endpoint)!,timeoutInterval:probe ? 15 : (extended ? 300:60))
         req.setValue("Bearer "+key,forHTTPHeaderField:"Authorization")
         if probe {return req}
         let compose = mode == "compose"
         let subject = mode == "placement" ? "Compare proposed yellow silhouettes for balance with scenery. Ignore drawing style. Do not assess ground safety." : "Compare travel compositions for subject placement, balance, distracting edges and awkward cuts."
-        let prompt = compose ? PhotoProtocol.prompt + "\n" + context : "Rank all \(images.count) images numbered from 1 in input order. Return each number once, best first. "+subject
-        let lensHint = compose ? mainSide.flatMap { size -> String? in
+        let prompt = compose ? (focus?.prompt(width:preferredWidth) ?? PhotoProtocol.prompt) + "\n" + context :
+            "Rank all \(images.count) images numbered from 1 in input order. Return each number once, best first. "+subject
+        let lensHint = compose && focus == nil ? mainSide.flatMap { size -> String? in
             guard size >= 0.4 && size < 1 else {return nil}
             let side = floor(size*1000)/1000
             return " One option should fit the main camera (size \(side)) if it preserves the subject and context. Include another wider option where useful."
@@ -745,7 +828,8 @@ enum PhoneAI {
             ["type":"object","additionalProperties":false,"required":["order"],"properties":["order":order]]
         let format:[String:Any] = ["type":"json_schema","name":"aim_"+mode,"strict":true,"schema":schema]
         let input:[String:Any] = ["role":"user","content":content]
-        let body:[String:Any] = ["model":model,"store":false,"input":[input],"text":["format":format]]
+        var body:[String:Any] = ["model":model,"store":false,"input":[input],"text":["format":format]]
+        if selection.effort != .automatic {body["reasoning"]=["effort":selection.effort.rawValue]}
         req.httpMethod = "POST"
         req.setValue("application/json",forHTTPHeaderField:"Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject:body)
@@ -758,6 +842,10 @@ enum PhoneAI {
         if status != 200 || obj?["status"] as? String == "failed" {
             let err = obj?["error"] as? [String:Any]
             let code = (err?["code"] as? String) ?? (err?["type"] as? String) ?? ""
+            if [400,422].contains(status),let param=err?["param"] as? String,
+               ["reasoning.effort","reasoning","reasoning_effort"].contains(param) {
+                return (nil,"模型不支持此思考强度 · 请在 AI 设置中换档或选「模型默认」")
+            }
             switch code {
             case "insufficient_quota","credit_balance_exhausted","billing_hard_limit_reached","organization_spend_limit_exceeded","project_spend_limit_exceeded":return (nil,"API 额度不足 · 检查账单与预算")
             case "unsupported_country_region_territory":return (nil,"OpenAI 不支持当前地区")
@@ -1020,6 +1108,7 @@ struct GuideBox: Encodable {
 }
 
 struct VisualMatch: Encodable {
+    static let positionTolerance:CGFloat = 0.04
     let anchorId:String
     let currentBox:GuideBox?
     let targetBox:GuideBox
@@ -1043,7 +1132,7 @@ struct VisualMatch: Encodable {
         matchScore = 0.5*position + 0.3*iou + 0.2*scale
         // Body width changes with posture. Constrain center and height, not clothing.
         let fits = !fullBody || (b.minY >= 0.012 && b.maxY <= 0.988)
-        aligned = verified && fits && max(dx,dy) <= 0.04 && (ignoreSize || abs(b.height/t.height-1) <= 0.12) &&
+        aligned = verified && fits && max(dx,dy) <= Self.positionTolerance && (ignoreSize || abs(b.height/t.height-1) <= 0.12) &&
             (pair.sightLine || area > 0)
     }
 }
@@ -1061,8 +1150,27 @@ struct Suggestion: Encodable {
         case "tilt": return direction == "up" ? "镜头稍抬" : "镜头稍压低"
         case "pan": return direction == "right" ? "镜头向右转" : "镜头向左转"
         case "subject": return direction == "right" ? "人物向画面右侧移" : "人物向画面左侧移"
-        default:return direction == "closer" ? "适当放大主体" : "适当缩小主体"
+        case "scale": return direction == "closer" ? "把手机移近主体一点" : "把手机移远一点"
+        default:return "微调机位"
         }
+    }
+}
+
+// Snapshot all blockers on the capture queue. The same empty/non-empty list drives
+// the shutter decision and the field report, even if several controls are adjusting.
+enum CameraWait: String, Codable {
+    case tuningFailed, awaitingMeteringSample, adjustmentSettling, adjustingFocus, adjustingExposure, adjustingWhiteBalance
+
+    static func active(tuningFailed:Bool, biasSampled:Bool, settling:Bool,
+                       focusing:Bool, exposing:Bool, whiteBalancing:Bool) -> [Self] {
+        var waits = [Self]()
+        if tuningFailed {waits.append(.tuningFailed)}
+        if !biasSampled {waits.append(.awaitingMeteringSample)}
+        if settling {waits.append(.adjustmentSettling)}
+        if focusing {waits.append(.adjustingFocus)}
+        if exposing {waits.append(.adjustingExposure)}
+        if whiteBalancing {waits.append(.adjustingWhiteBalance)}
+        return waits
     }
 }
 
@@ -1073,6 +1181,14 @@ struct Guidance: Encodable {
     var suggestion:Suggestion?
     var detail:String?
     var ready:Bool {state == .ready}
+    // Local field diagnostics only. The guidance wire format is unchanged.
+    var finalScene: ShotPlan.SceneMatch?
+    var localViewError:LocalView.PoseError?
+    private enum CodingKeys: String, CodingKey { case state, matches, suggestion, detail }
+    static func atFinalGate(_ matches:[VisualMatch],cameraReady:Bool,scene:ShotPlan.SceneMatch) -> Guidance {
+        .init(state:cameraReady && scene.evidence == .similar ? .ready : .evaluating,
+              matches:matches,finalScene:scene)
+    }
 }
 
 extension ShotPlan {
@@ -1085,11 +1201,10 @@ extension ShotPlan {
         guard stable else {return Guidance(state:.moving,matches:[match])}
 
         let mask = placement?.box ?? (face ? current.insetBy(dx:-0.05,dy:-0.04) : nil)
-        let evidence = verifyScene(live,pose:pose,excluding:mask)
-        if evidence == .different {return Guidance(state:.replan,matches:[match])}
+        let scene = sceneMatch(live,pose:pose,excluding:mask)
+        if scene.evidence == .different {return Guidance(state:.replan,matches:[match])}
         if match.aligned && level {
-            guard evidence == .similar else {return Guidance(state:.evaluating,matches:[match])}
-            return Guidance(state:cameraReady ? .ready:.evaluating,matches:[match])
+            return .atFinalGate([match],cameraReady:cameraReady,scene:scene)
         }
         var result = Guidance(state:.aligning,matches:[match])
         let dx = current.midX-pair.target.midX, dy = current.midY-pair.target.midY

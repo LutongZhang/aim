@@ -73,9 +73,9 @@ enum AIStudy {
                 CGImageDestinationAddImage(dest,crop,nil);if !CGImageDestinationFinalize(dest) {throw CocoaError(.fileWriteUnknown)}
             }
             guard plan.preview.type == "crop" else {r["status"]="参考机位，单图未验证";continue}
-            let side=frame.side(f)
+            guard let lens=frame.cropLens(f) else {r["status"]="测试镜头不能复现视野";continue}
+            let side=lens.liveSpan/frame.scout.span
             r["actualSide"]=side;r["preferredZoom"]=plan.geometry.preferredZoom as Any? ?? NSNull()
-            guard f.matchesFieldOfView(side) else {r["status"]="测试镜头不能复现视野";continue}
             let result = try replay(.init(framing:f,score:Float(plan.score ?? 0),image:crop,plan:plan),prefix,side)
             for k in ["end","error","liveIoU","steps","matched","complete","moving","status","trace"] {r[k]=result[k]}
             r["chainPass"] = row["recognized"] as? Bool == true && result["complete"] as? Bool == true && result["matched"] as? Bool == true

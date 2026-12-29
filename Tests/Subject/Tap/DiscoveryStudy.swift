@@ -23,7 +23,7 @@ enum DiscoveryStudy {
                 let obs=try TapFrame(image), req=VNGenerateObjectnessBasedSaliencyImageRequest()
                 try? obs.handler.perform([req])
                 let marks=(req.results?.first?.salientObjects ?? []).map{let b=$0.boundingBox;return CGRect(x:b.minX,y:1-b.maxY,width:b.width,height:b.height)}
-                let lens=Scout.LensRange(limit:2,threshold:1.6,native:[2])
+                let lens=Scout.LensRange(span:obs.scout.mainSpan,maximum:2)
                 let frame=CompositionFrame(scout:obs.scout,main:lens,wide:lens,locked:nil,faces:obs.faces,bodies:obs.bodies,pets:obs.pets,marks:marks)
                 var row:[String:Any]=["file":file,"prefix":prefix]
                 try jpeg(image,dir.appendingPathComponent(prefix+"-source.jpg"))
